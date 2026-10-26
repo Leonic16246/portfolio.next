@@ -49,7 +49,7 @@ export default function Projects() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-6 h-6 border-2 border-white/20 border-t-white/80 rounded-full animate-spin" />
-          <p className="font-geist-mono text-xs tracking-widest uppercase text-white/30">Loading projects...</p>
+          <p className="font-geist-mono text-xs uppercase text-white/30">Loading projects...</p>
         </div>
       </div>
     );
@@ -59,7 +59,7 @@ export default function Projects() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <p className="font-geist-mono text-xs tracking-widest uppercase text-white/30">Failed to load projects</p>
+          <p className="font-geist-mono text-xs uppercase text-white/30">Failed to load projects</p>
           <p className="text-sm text-white/40">{error}</p>
           <button
             onClick={loadProjects}
@@ -75,7 +75,7 @@ export default function Projects() {
   if (!projectsData || !projectsData.project || projectsData.project.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="font-geist-mono text-xs tracking-widest uppercase text-white/30">No projects found</p>
+        <p className="font-geist-mono text-xs uppercase text-white/30">No projects found</p>
       </div>
     );
   }
@@ -87,8 +87,8 @@ export default function Projects() {
 
         {/* Header card */}
         <Card>
-          <p className="text-5xl md:text-7xl font-semibold tracking-tight text-white/80">My</p>
-          <h1 className="text-5xl md:text-7xl font-semibold tracking-tight text-white/90">Projects</h1>
+          <p className="text-5xl md:text-7xl font-semibold text-white/80">My</p>
+          <h1 className="text-5xl md:text-7xl font-semibold text-white/90">Projects</h1>
         </Card>
 
         {/* Projects grid */}
@@ -114,7 +114,7 @@ export default function Projects() {
               {/* Content */}
               <div className="flex flex-col flex-1 px-5 py-5 gap-3">
                 <h3 className="text-3xl font-semibold text-white/90">{project.title}</h3>
-                <p className="text-base md:text-lg text-white/80 tracking-wide flex-1">{project.desc}</p>
+                <p className="text-base md:text-lg text-white/80 flex-1">{project.desc}</p>
                 <div className="flex flex-wrap gap-2 pt-2">
                   {project.skills.map((tech: string, j: number) => (
                     <span
@@ -131,7 +131,7 @@ export default function Projects() {
                       href={project.source}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-xl border border-white/10 px-5 py-3 text-base font-geist-mono tracking-wide uppercase text-white/80 transition hover:bg-white/5 hover:border-white/20 hover:text-white/90 inline-flex items-center gap-2"
+                      className="rounded-xl border border-white/10 px-5 py-3 text-base font-geist-mono uppercase text-white/80 transition hover:bg-white/5 hover:border-white/20 hover:text-white/90 inline-flex items-center gap-2"
                     >
                       Source Code <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
                     </a>

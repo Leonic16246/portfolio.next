@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import Card from '@/components/card/card'
+import PostDate from '@/components/post-date/post-date'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,7 +28,7 @@ export default async function BlogPage() {
         {/* Posts */}
         {error ? (
           <Card>
-            <p className="font-geist-mono text-sm tracking-widest uppercase text-white/50">
+            <p className="font-geist-mono text-sm uppercase text-white/50">
               Error loading posts
             </p>
           </Card>
@@ -35,29 +36,25 @@ export default async function BlogPage() {
           posts!.map((post) => (
             <Link key={post.id} href={`/blog/${post.slug}`} className="block w-full group">
               <Card>
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                  <div className="flex flex-col gap-4">
-                    <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white/90 group-hover:text-white transition-colors">
-                      {post.title}
-                    </h2>
-                    {post.excerpt && (
-                      <p className="text-lg md:text-xl text-white/80 leading-relaxed">{post.excerpt}</p>
-                    )}
-                  </div>
-                  <time className="shrink-0 font-geist-mono text-sm tracking-widest uppercase text-white/70">
-                    {new Date(post.created_at).toLocaleDateString('en-UK', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                  </time>
+                <div className="flex flex-col gap-3">
+                  <PostDate
+                    date={post.created_at}
+                    format="short"
+                    className="font-geist-mono text-sm uppercase text-white/60"
+                  />
+                  <h2 className="text-2xl md:text-3xl font-semibold text-white/90 group-hover:text-white transition-colors">
+                    {post.title}
+                  </h2>
+                  {post.excerpt && (
+                    <p className="max-w-2xl text-base md:text-lg text-white/70">{post.excerpt}</p>
+                  )}
                 </div>
               </Card>
             </Link>
           ))
         ) : (
           <Card>
-            <p className="font-geist-mono text-sm tracking-widest uppercase text-white/50">
+            <p className="font-geist-mono text-sm uppercase text-white/50">
               No posts yet
             </p>
           </Card>

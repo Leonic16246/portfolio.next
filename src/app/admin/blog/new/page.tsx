@@ -15,7 +15,7 @@ export default async function NewPostPage() {
   return (
     <>
       <Card>
-        <h1 className="text-5xl md:text-8xl font-bold tracking-tight text-white/90 leading-none">
+        <h1 className="text-4xl md:text-6xl font-bold text-white/90">
           New Post
         </h1>
       </Card>

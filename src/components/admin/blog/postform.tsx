@@ -93,7 +93,7 @@ export default function PostForm({ userId, post }: PostFormProps) {
 
       <div className="space-y-6">
         <div>
-          <label htmlFor="title" className="block font-geist-mono text-sm tracking-widest uppercase text-white/70">
+          <label htmlFor="title" className="block font-geist-mono text-sm uppercase text-white/70">
             Title
           </label>
           <input
@@ -107,7 +107,7 @@ export default function PostForm({ userId, post }: PostFormProps) {
         </div>
 
         <div>
-          <label htmlFor="slug" className="block font-geist-mono text-sm tracking-widest uppercase text-white/70">
+          <label htmlFor="slug" className="block font-geist-mono text-sm uppercase text-white/70">
             Slug
           </label>
           <div className="mt-2 flex">
@@ -126,7 +126,7 @@ export default function PostForm({ userId, post }: PostFormProps) {
         </div>
 
         <div>
-          <label htmlFor="excerpt" className="block font-geist-mono text-sm tracking-widest uppercase text-white/70">
+          <label htmlFor="excerpt" className="block font-geist-mono text-sm uppercase text-white/70">
             Excerpt
           </label>
           <textarea
@@ -141,10 +141,10 @@ export default function PostForm({ userId, post }: PostFormProps) {
 
         <div>
           <div className="flex items-center justify-between gap-4">
-            <label htmlFor="content" className="block font-geist-mono text-sm tracking-widest uppercase text-white/70">
+            <label htmlFor="content" className="block font-geist-mono text-sm uppercase text-white/70">
               Content
             </label>
-            <span className="font-geist-mono text-sm tracking-wider uppercase text-white/40">
+            <span className="font-geist-mono text-sm uppercase text-white/40">
               Markdown supported
             </span>
           </div>
@@ -162,7 +162,7 @@ export default function PostForm({ userId, post }: PostFormProps) {
               {content ? (
                 <PostContent content={content} />
               ) : (
-                <p className="font-geist-mono text-sm tracking-wider uppercase text-white/40">
+                <p className="font-geist-mono text-sm uppercase text-white/40">
                   Preview will appear here...
                 </p>
               )}
@@ -179,7 +179,7 @@ export default function PostForm({ userId, post }: PostFormProps) {
             className="mt-1 h-4 w-4 shrink-0 accent-white/90"
           />
           <div>
-            <label htmlFor="published" className="font-geist-mono text-sm tracking-widest uppercase text-white/70">
+            <label htmlFor="published" className="font-geist-mono text-sm uppercase text-white/70">
               Published
             </label>
             <p className="mt-1 text-white/50">Make this post public</p>

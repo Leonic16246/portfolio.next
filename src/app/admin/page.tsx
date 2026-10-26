@@ -28,13 +28,13 @@ export default async function AdminDashboard() {
   return (
     <>
       <Card>
-        <h1 className="text-5xl md:text-8xl font-bold tracking-tight text-white/90 leading-none">
+        <h1 className="text-4xl md:text-6xl font-bold text-white/90">
           Dashboard
         </h1>
         <div className="mt-8">
           <Link
             href="/admin/blog/new"
-            className="inline-block rounded-full border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95"
+            className="inline-block rounded-lg border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95"
           >
             Create New Post
           </Link>
@@ -44,10 +44,10 @@ export default async function AdminDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {stats.map(({ label, value }) => (
           <Card key={label}>
-            <p className="font-geist-mono text-sm tracking-widest uppercase text-white/70">
+            <p className="font-geist-mono text-sm uppercase text-white/70">
               {label}
             </p>
-            <p className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white/90 leading-none">
+            <p className="mt-4 text-4xl md:text-6xl font-bold text-white/90">
               {value}
             </p>
           </Card>

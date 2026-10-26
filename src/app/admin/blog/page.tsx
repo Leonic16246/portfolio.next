@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import Card from '@/components/card/card'
 import DeleteButton from '@/components/admin/blog/deletebutton'
+import PostDate from '@/components/post-date/post-date'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,16 +21,16 @@ export default async function AdminPost() {
       <Card>
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
           <div>
-            <h1 className="text-5xl md:text-8xl font-bold tracking-tight text-white/90 leading-none">
+            <h1 className="text-4xl md:text-6xl font-bold text-white/90">
               Posts
             </h1>
-            <p className="mt-4 font-geist-mono text-base md:text-lg tracking-[0.2em] uppercase text-white/70">
+            <p className="mt-4 font-geist-mono text-base md:text-lg uppercase text-white/70">
               {count} post{count !== 1 ? 's' : ''}
             </p>
           </div>
           <Link
             href="/admin/blog/new"
-            className="shrink-0 rounded-full border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95"
+            className="shrink-0 rounded-lg border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95"
           >
             New post
           </Link>
@@ -46,12 +47,12 @@ export default async function AdminPost() {
                   {['Title', 'Status', 'Created'].map((col, i) => (
                     <th
                       key={col}
-                      className={`${i === 0 ? 'w-[46%]' : 'w-[18%]'} py-4 pr-6 text-left font-geist-mono text-sm tracking-widest uppercase text-white/70`}
+                      className={`${i === 0 ? 'w-[46%]' : 'w-[18%]'} py-4 pr-6 text-left font-geist-mono text-sm uppercase text-white/70`}
                     >
                       {col}
                     </th>
                   ))}
-                  <th className="w-[18%] py-4 text-right font-geist-mono text-sm tracking-widest uppercase text-white/70">
+                  <th className="w-[18%] py-4 text-right font-geist-mono text-sm uppercase text-white/70">
                     Actions
                   </th>
                 </tr>
@@ -64,17 +65,17 @@ export default async function AdminPost() {
                       <p className="font-geist-mono text-sm text-white/50">/{post.slug}</p>
                     </td>
                     <td className="py-4 pr-6">
-                      <span className="inline-block rounded border border-white/15 px-2 py-1 font-geist-mono text-xs tracking-widest uppercase text-white/70">
+                      <span className="inline-block rounded border border-white/15 px-2 py-1 font-geist-mono text-xs uppercase text-white/70">
                         {post.published ? 'Published' : 'Draft'}
                       </span>
                     </td>
-                    <td className="py-4 pr-6 font-geist-mono text-sm text-white/70">
-                      {new Date(post.created_at).toLocaleDateString('en-UK')}
+                    <td className="py-4 pr-6 font-geist-mono text-sm text-white/70 whitespace-nowrap">
+                      <PostDate date={post.created_at} />
                     </td>
                     <td className="py-4 text-right whitespace-nowrap">
                       <Link
                         href={`/admin/blog/${post.id}/edit`}
-                        className="font-geist-mono text-sm tracking-widest uppercase text-white/60 hover:text-white transition-colors"
+                        className="font-geist-mono text-sm uppercase text-white/60 hover:text-white transition-colors"
                       >
                         Edit
                       </Link>
@@ -93,13 +94,13 @@ export default async function AdminPost() {
               <div key={post.id} className="border-l border-white/10 pl-5">
                 <p className="text-2xl text-white/90 font-semibold break-words">{post.title}</p>
                 <p className="mt-1 font-geist-mono text-sm text-white/50 break-words">/{post.slug}</p>
-                <p className="mt-2 font-geist-mono text-sm tracking-widest uppercase text-white/70">
-                  {post.published ? 'Published' : 'Draft'} — {new Date(post.created_at).toLocaleDateString('en-UK')}
+                <p className="mt-2 font-geist-mono text-sm uppercase text-white/70">
+                  {post.published ? 'Published' : 'Draft'} — <PostDate date={post.created_at} />
                 </p>
                 <p className="mt-3">
                   <Link
                     href={`/admin/blog/${post.id}/edit`}
-                    className="font-geist-mono text-sm tracking-widest uppercase text-white/60 hover:text-white transition-colors"
+                    className="font-geist-mono text-sm uppercase text-white/60 hover:text-white transition-colors"
                   >
                     Edit
                   </Link>
@@ -112,7 +113,7 @@ export default async function AdminPost() {
         </Card>
       ) : (
         <Card>
-          <p className="font-geist-mono text-sm tracking-widest uppercase text-white/50">
+          <p className="font-geist-mono text-sm uppercase text-white/50">
             No posts yet
           </p>
         </Card>

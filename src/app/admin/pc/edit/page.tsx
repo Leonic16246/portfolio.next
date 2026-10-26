@@ -228,7 +228,7 @@ export default function EditPC() {
       return (
           <div className="min-h-screen flex items-center justify-center">
               <div className="text-center">
-                  <div className="font-geist-mono text-sm tracking-widest uppercase text-white/60 mb-4">
+                  <div className="font-geist-mono text-sm uppercase text-white/60 mb-4">
                       Loading...
                   </div>
                   <div className="w-8 h-8 border-2 border-white/60 border-t-transparent rounded-full animate-spin mx-auto"></div>
@@ -274,7 +274,7 @@ export default function EditPC() {
   return (
     <>
         <div className="mb-8 flex justify-between items-center">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white/90">
+          <h1 className="text-3xl md:text-4xl font-bold text-white/90">
             Edit PC Components 
           </h1>
           <button
@@ -292,16 +292,16 @@ export default function EditPC() {
             <table className="w-full">
               <thead className="border-b border-white/10">
                 <tr>
-                  <th className="py-4 pr-6 text-left font-geist-mono text-sm tracking-widest uppercase text-white/70">
+                  <th className="py-4 pr-6 text-left font-geist-mono text-sm uppercase text-white/70">
                     Name
                   </th>
-                  <th className="py-4 pr-6 text-left font-geist-mono text-sm tracking-widest uppercase text-white/70">
+                  <th className="py-4 pr-6 text-left font-geist-mono text-sm uppercase text-white/70">
                     CPU
                   </th>
-                  <th className="py-4 pr-6 text-left font-geist-mono text-sm tracking-widest uppercase text-white/70">
+                  <th className="py-4 pr-6 text-left font-geist-mono text-sm uppercase text-white/70">
                     GPU
                   </th>
-                  <th className="py-4 pr-6 text-left font-geist-mono text-sm tracking-widest uppercase text-white/70">
+                  <th className="py-4 pr-6 text-left font-geist-mono text-sm uppercase text-white/70">
                     Actions
                   </th>
                 </tr>
@@ -457,7 +457,7 @@ export default function EditPC() {
                   
                   <div className="space-y-3">
                     <div>
-                      <label className="block font-geist-mono text-sm tracking-widest uppercase text-white/70 mb-1">
+                      <label className="block font-geist-mono text-sm uppercase text-white/70 mb-1">
                         Name
                       </label>
                       <input
@@ -469,7 +469,7 @@ export default function EditPC() {
                       />
                     </div>
                     <div>
-                      <label className="block font-geist-mono text-sm tracking-widest uppercase text-white/70 mb-1">
+                      <label className="block font-geist-mono text-sm uppercase text-white/70 mb-1">
                         CPU
                       </label>
                       <input
@@ -481,7 +481,7 @@ export default function EditPC() {
                       />
                     </div>
                     <div>
-                      <label className="block font-geist-mono text-sm tracking-widest uppercase text-white/70 mb-1">
+                      <label className="block font-geist-mono text-sm uppercase text-white/70 mb-1">
                         GPU
                       </label>
                       <input
@@ -540,7 +540,7 @@ export default function EditPC() {
                   
                   <div className="space-y-2 text-sm">
                     <div>
-                      <span className="font-geist-mono text-sm tracking-widest uppercase text-white/70">CPU:</span>
+                      <span className="font-geist-mono text-sm uppercase text-white/70">CPU:</span>
                       <div className="mt-1">
                         {editingItem?.pc_id === item.pc_id ? (
                           <input
@@ -555,7 +555,7 @@ export default function EditPC() {
                       </div>
                     </div>
                     <div>
-                      <span className="font-geist-mono text-sm tracking-widest uppercase text-white/70">GPU:</span>
+                      <span className="font-geist-mono text-sm uppercase text-white/70">GPU:</span>
                       <div className="mt-1">
                         {editingItem?.pc_id === item.pc_id ? (
                           <input

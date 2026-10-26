@@ -3,6 +3,14 @@ import PCSearch from './PCSearch';
 import Card from '@/components/card/card';
 import { getPCList } from '@/lib/pc';
 
+type SortDirection = 'ascending' | 'descending' | 'none';
+
+function sortDirection(field: string, currentSort?: string): SortDirection {
+  if (currentSort === field) return 'ascending';
+  if (currentSort === `-${field}`) return 'descending';
+  return 'none';
+}
+
 function SortLink({
   label,
   field,
@@ -14,8 +22,9 @@ function SortLink({
   currentSort?: string;
   search?: string;
 }) {
-  const isAsc = currentSort === field;
-  const isDesc = currentSort === `-${field}`;
+  const direction = sortDirection(field, currentSort);
+  const isAsc = direction === 'ascending';
+  const isDesc = direction === 'descending';
   const nextSort = isAsc ? `-${field}` : field;
 
   const params = new URLSearchParams();
@@ -25,12 +34,16 @@ function SortLink({
   return (
     <Link
       href={`/pc?${params.toString()}`}
-      className="inline-flex items-center gap-1 hover:text-white/80 transition-colors"
+      // py-3/-my-3 grows the tap target to 44px without changing the header row's height
+      className="inline-flex items-center gap-1 py-3 -my-3 hover:text-white/80 transition-colors"
     >
       {label}
-      <span className="flex flex-col leading-none text-[8px]">
-        <span className={isAsc ? 'text-white/80' : 'text-white/40'}>▲</span>
-        <span className={isDesc ? 'text-white/80' : 'text-white/40'}>▼</span>
+      {/* The current direction is announced by aria-sort on the <th>; this says what clicking does */}
+      <span className="sr-only">, sort {isAsc ? 'descending' : 'ascending'}</span>
+      <span aria-hidden="true" className="flex flex-col text-[8px]">
+        {/* Fixed 8px rows keep the arrows stacked tight; a text-[8px] line box would be taller */}
+        <span className={`flex h-2 items-center ${isAsc ? 'text-white/80' : 'text-white/40'}`}>▲</span>
+        <span className={`flex h-2 items-center ${isDesc ? 'text-white/80' : 'text-white/40'}`}>▼</span>
       </span>
     </Link>
   );
@@ -58,9 +71,9 @@ export default async function PC({
 
         {/* Header card */}
         <Card>
-          <p className="text-5xl md:text-8xl font-light tracking-tight text-white/80 leading-none">PC</p>
-          <h1 className="text-5xl md:text-8xl font-bold tracking-tight text-white/90 leading-none">Builds</h1>
-          <p className="mt-4 font-geist-mono text-base md:text-lg tracking-[0.2em] uppercase text-white/70">
+          <p className="text-5xl md:text-8xl font-light text-white/80">PC</p>
+          <h1 className="text-5xl md:text-8xl font-bold text-white/90">Builds</h1>
+          <p className="mt-4 font-geist-mono text-base md:text-lg uppercase text-white/70">
             {failed ? 'Unavailable' : `${sorted.length} build${sorted.length !== 1 ? 's' : ''}`}
           </p>
         </Card>
@@ -73,7 +86,7 @@ export default async function PC({
         {/* Results */}
         {failed ? (
           <Card>
-            <p className="font-geist-mono text-sm tracking-widest uppercase text-white/50">
+            <p className="font-geist-mono text-sm uppercase text-white/50">
               Failed to load PC data
             </p>
           </Card>
@@ -85,11 +98,14 @@ export default async function PC({
               <table className="w-full table-fixed">
                 <thead>
                   <tr className="border-b border-white/10">
-                    <th className="w-[28%] py-4 pr-6 text-left font-geist-mono text-sm tracking-widest uppercase text-white/70">
+                    <th
+                      aria-sort={sortDirection('name', sort)}
+                      className="w-[28%] py-4 pr-6 text-left font-geist-mono text-sm uppercase text-white/70"
+                    >
                       <SortLink label="Name" field="name" currentSort={sort} search={search} />
                     </th>
                     {['CPU', 'GPU', 'Note'].map((col) => (
-                      <th key={col} className="w-[24%] py-4 pr-6 last:pr-0 text-left font-geist-mono text-sm tracking-widest uppercase text-white/70">
+                      <th key={col} className="w-[24%] py-4 pr-6 last:pr-0 text-left font-geist-mono text-sm uppercase text-white/70">
                         {col}
                       </th>
                     ))}
@@ -126,7 +142,7 @@ export default async function PC({
                     { label: 'GPU', value: item.gpu },
                     { label: 'Note', value: item.note },
                   ].map(({ label, value }) => (
-                    <p key={label} className="mt-1 font-geist-mono text-sm tracking-widest uppercase text-white/70 break-words">
+                    <p key={label} className="mt-1 font-geist-mono text-sm uppercase text-white/70 break-words">
                       {label}: <span className="text-white/80">{value || '—'}</span>
                     </p>
                   ))}
@@ -137,7 +153,7 @@ export default async function PC({
           </Card>
         ) : (
           <Card>
-            <p className="font-geist-mono text-sm tracking-widest uppercase text-white/50">
+            <p className="font-geist-mono text-sm uppercase text-white/50">
               {search ? `No results for "${search}"` : 'No PC builds found'}
             </p>
           </Card>

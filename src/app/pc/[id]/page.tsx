@@ -24,7 +24,7 @@ export default async function PCDetail({ params }: { params: Promise<{ id: strin
         <div className="w-full">
           <Link
             href="/pc"
-            className="font-geist-mono text-sm tracking-wider uppercase text-white/60 hover:text-white/80 transition-colors duration-150"
+            className="font-geist-mono text-sm uppercase text-white/60 hover:text-white/80 transition-colors duration-150"
           >
             ← Back
           </Link>
@@ -32,7 +32,7 @@ export default async function PCDetail({ params }: { params: Promise<{ id: strin
 
         {/* Header card */}
         <Card>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white/90">
+          <h1 className="text-4xl md:text-6xl font-bold text-white/90">
             {item.name || 'Unnamed'}
           </h1>
           <p className="mt-4 font-geist-mono text-base md:text-lg uppercase text-white/70">
@@ -46,7 +46,7 @@ export default async function PCDetail({ params }: { params: Promise<{ id: strin
           <div className="mt-6 space-y-6">
             {specs.map(({ label, value }) => (
               <div key={label} className="border-white/10">
-                <p className="font-geist-mono text-sm tracking-wider uppercase text-white/90">
+                <p className="font-geist-mono text-sm uppercase text-white/90">
                   {label}
                 </p>
                 <p className="text-base md:text-lg text-white/80">{value || 'N/A'}</p>

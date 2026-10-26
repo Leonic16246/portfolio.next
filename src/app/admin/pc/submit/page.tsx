@@ -98,7 +98,7 @@ export default function SubmitPC() {
         return (
             <div className="min-h-screen flex items-center justify-center">
                 <div className="text-center">
-                    <div className="font-geist-mono text-sm tracking-widest uppercase text-white/60 mb-4">
+                    <div className="font-geist-mono text-sm uppercase text-white/60 mb-4">
                         Loading...
                     </div>
                     <div className="w-8 h-8 border-2 border-white/60 border-t-transparent rounded-full animate-spin mx-auto"></div>
@@ -128,7 +128,7 @@ export default function SubmitPC() {
     return (
         <div className="relative w-full rounded border-2 border-white/5 bg-neutral-950 px-10 py-12">
                     <div className="mb-8">
-                        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white/90">
+                        <h1 className="text-3xl md:text-4xl font-bold text-white/90">
                             Submit PC entry
                         </h1>
                         <p className="mt-2 text-white/60">
@@ -144,7 +144,7 @@ export default function SubmitPC() {
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div>
-                            <label htmlFor="name" className="block font-geist-mono text-sm tracking-widest uppercase text-white/70 mb-2">
+                            <label htmlFor="name" className="block font-geist-mono text-sm uppercase text-white/70 mb-2">
                                 Name
                             </label>
                             <input
@@ -159,7 +159,7 @@ export default function SubmitPC() {
                         </div>
 
                         <div>
-                            <label htmlFor="cpu" className="block font-geist-mono text-sm tracking-widest uppercase text-white/70 mb-2">
+                            <label htmlFor="cpu" className="block font-geist-mono text-sm uppercase text-white/70 mb-2">
                                 CPU
                             </label>
                             <input
@@ -173,7 +173,7 @@ export default function SubmitPC() {
                         </div>
 
                         <div>
-                            <label htmlFor="gpu" className="block font-geist-mono text-sm tracking-widest uppercase text-white/70 mb-2">
+                            <label htmlFor="gpu" className="block font-geist-mono text-sm uppercase text-white/70 mb-2">
                                 GPU
                             </label>
                             <input

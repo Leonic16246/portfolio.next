@@ -84,7 +84,7 @@ export default function Header() {
               key={href}
               href={href}
               className={`
-                px-4 py-2 rounded-xl text-white/90 tracking-wider uppercase transition-colors duration-200
+                px-4 py-2 rounded-xl text-white/90 uppercase transition-colors duration-200
                 ${pathname === href
                   ? 'bg-white/10'
                   : 'hover:text-white hover:bg-white/5'}
@@ -143,7 +143,7 @@ export default function Header() {
                   href={href}
                   onClick={() => setMenuOpen(false)}
                   className={`
-                    px-4 py-3 my-1 block rounded-xl tracking-wider uppercase transition-colors duration-150
+                    px-4 py-3 my-1 block rounded-xl uppercase transition-colors duration-150
                     ${pathname === href
                       ? 'bg-white/10 text-white'
                       : 'text-white/80 hover:text-white hover:bg-white/5'}

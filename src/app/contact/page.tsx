@@ -21,8 +21,8 @@ export default function Contact() {
 
         {/* Header card */}
         <Card>
-          <p className="text-5xl md:text-7xl font-semibold tracking-tight text-white/80">Get in</p>
-          <h1 className="text-5xl md:text-7xl font-semibold tracking-tight text-white/90">Touch.</h1>
+          <p className="text-5xl md:text-7xl font-semibold text-white/80">Get in</p>
+          <h1 className="text-5xl md:text-7xl font-semibold text-white/90">Touch.</h1>
         </Card>
 
         {/* Contact cards */}
@@ -43,7 +43,7 @@ export default function Contact() {
               />
 
               <div className="flex flex-col">
-                <span className="font-geist-mono text-lg md:text-xl tracking-wide uppercase text-white/60">{label}</span>
+                <span className="font-geist-mono text-lg md:text-xl uppercase text-white/60">{label}</span>
                 <span className="text-white/80 text-base md:text-lg group-hover:text-white/90 transition-colors duration-200 truncate">
                   {value}
                 </span>

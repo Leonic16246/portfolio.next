@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import PostContent from '@/components/blog/post-content'
+import PostDate from '@/components/post-date/post-date'
 
 export const dynamic = 'force-dynamic'
 
@@ -64,7 +65,7 @@ export default async function BlogPost({ params }: PageProps) {
         <div className="w-full">
           <Link
             href="/blog"
-            className="font-geist-mono text-sm tracking-wider uppercase text-white/60 hover:text-white/80 transition-colors duration-150"
+            className="font-geist-mono text-sm uppercase text-white/60 hover:text-white/80 transition-colors duration-150"
           >
             ← Back
           </Link>
@@ -72,19 +73,17 @@ export default async function BlogPost({ params }: PageProps) {
 
         {/* Header card */}
         <Card>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white/90 max-w-3xl">
+          <PostDate
+            date={post.created_at}
+            format="short"
+            className="block font-geist-mono text-sm uppercase text-white/60"
+          />
+          <h1 className="mt-4 text-4xl md:text-5xl font-semibold text-white/90 max-w-3xl">
             {post.title}
           </h1>
           {post.excerpt && (
-            <p className="mt-4 text-2xl text-white/90 max-w-2xl">{post.excerpt}</p>
+            <p className="mt-6 max-w-2xl text-lg md:text-xl text-white/70">{post.excerpt}</p>
           )}
-          <time className="mt-5 block font-geist-mono tracking-wider uppercase text-white/90">
-            {new Date(post.created_at).toLocaleDateString('en', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </time>
         </Card>
 
         {/* Content card */}

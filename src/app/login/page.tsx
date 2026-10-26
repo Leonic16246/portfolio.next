@@ -18,13 +18,13 @@ export default function LoginPage() {
         {/* Login card */}
         <Card>
           <div className="flex flex-col max-w-2xl">
-              <p className="text-5xl md:text-7xl font-light tracking-tight text-white/80 leading-none">Welcome</p>
-              <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-white/90 leading-none">Back</h1>
+              <p className="text-5xl md:text-7xl font-light text-white/80">Welcome</p>
+              <h1 className="text-5xl md:text-7xl font-bold text-white/90">Back</h1>
 
               <form action={formAction} className="mt-8 flex flex-col gap-6">
                 {error && (
                   <div className="rounded-lg border border-white/25 bg-white/5 px-5 py-4">
-                    <span className="font-geist-mono text-sm tracking-widest uppercase text-white/70">
+                    <span className="font-geist-mono text-sm uppercase text-white/70">
                       Error
                     </span>
                     <p className="mt-2 text-white/90">{error}</p>
@@ -35,7 +35,7 @@ export default function LoginPage() {
                   <div>
                     <label
                       htmlFor="email"
-                      className="block font-geist-mono text-sm tracking-widest uppercase text-white/70 mb-2"
+                      className="block font-geist-mono text-sm uppercase text-white/70 mb-2"
                     >
                       Email Address
                     </label>
@@ -55,7 +55,7 @@ export default function LoginPage() {
                   <div>
                     <label
                       htmlFor="password"
-                      className="block font-geist-mono text-sm tracking-widest uppercase text-white/70 mb-2"
+                      className="block font-geist-mono text-sm uppercase text-white/70 mb-2"
                     >
                       Password
                     </label>
@@ -80,7 +80,7 @@ export default function LoginPage() {
                   </button>
                   <Link
                     href="/signup"
-                    className="font-geist-mono text-sm tracking-wider uppercase text-white/70 transition hover:text-white/90"
+                    className="font-geist-mono text-sm uppercase text-white/70 transition hover:text-white/90"
                   >
                     Need an account?
                   </Link>
