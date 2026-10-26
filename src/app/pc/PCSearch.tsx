@@ -1,12 +1,12 @@
 'use client';
 
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Button from '@/components/button/button'
+import { pcHref } from './pc-href';
 
-export default function PCSearch({ search }: { search?: string }) {
+export default function PCSearch({ search, sort }: { search?: string; sort?: string }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [value, setValue] = useState(search || '');
   const [activeSearch, setActiveSearch] = useState(search);
 
@@ -15,17 +15,17 @@ export default function PCSearch({ search }: { search?: string }) {
     setValue(search || '');
   }
 
+  // Keeps the active sort
+  const navigate = (term: string) => router.push(pcHref({ search: term, sort }));
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const params = new URLSearchParams();
-    if (value.trim()) params.set('search', value.trim());
-    const query = params.toString();
-    router.push(query ? `${pathname}?${query}` : pathname);
+    navigate(value.trim());
   };
 
   const handleClear = () => {
     setValue('');
-    router.push(pathname);
+    navigate('');
   };
 
   return (

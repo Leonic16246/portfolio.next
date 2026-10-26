@@ -21,7 +21,7 @@ export default function PostContent({ content }: PostContentProps) {
       prose-li:text-white/80 prose-li:marker:text-white/40
       prose-strong:text-white/90
       prose-headings:text-white/90 prose-headings:font-semibold
-      prose-a:text-white/90 prose-a:underline prose-a:decoration-white/30 prose-a:underline-offset-4 hover:prose-a:decoration-white/80 prose-a:transition-colors
+      prose-a:text-white/90 prose-a:underline prose-a:decoration-white/30 prose-a:underline-offset-4 prose-a:hover:decoration-white/80 prose-a:transition-colors
       prose-code:before:content-none prose-code:after:content-none
       prose-code:text-white/90 prose-code:font-normal prose-code:font-geist-mono prose-code:text-[0.875em]
       prose-code:bg-white/5 prose-code:border prose-code:border-white/10 prose-code:rounded prose-code:px-1.5 prose-code:py-0.5
@@ -44,7 +44,7 @@ export default function PostContent({ content }: PostContentProps) {
           // Fenced blocks are handled at the <pre> level so inline `code` keeps the prose styling above.
           pre({ children }) {
             // Anything other than a single <code> child (e.g. from a future plugin) renders as a plain <pre>.
-            if (!isValidElement<{ className?: string; children?: ReactNode }>(children)) return <pre>{children}</pre>
+            if (!isValidElement<{ className?: string; children?: ReactNode }>(children)) return <pre className="overflow-x-auto">{children}</pre>
             const { className, children: code } = children.props
             const language = /language-(\S+)/.exec(className || '')?.[1] ?? 'text'
             return (

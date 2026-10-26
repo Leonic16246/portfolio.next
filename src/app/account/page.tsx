@@ -2,31 +2,40 @@
 import Card from '@/components/card/card'
 
 import { useState, useEffect } from 'react';
-import { createBrowserClient } from '@supabase/ssr';
-import { User } from '@supabase/supabase-js';
+import { createClient } from '@/lib/supabase/client';
+import { User, isAuthApiError, isAuthSessionMissingError } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import Button from '@/components/button/button'
 import { isAdmin } from '@/lib/auth/is-admin'
+
+// getUser error codes meaning the account or session itself is no longer valid
+const invalidSessionCodes = new Set(['user_not_found', 'session_not_found', 'user_banned', 'bad_jwt']);
 
 export default function Account() {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
-    const [isAdminUser, setIsAdminUser] = useState(false);
+    const [loadFailed, setLoadFailed] = useState(false);
+    // Tagged with the user it was checked for, so a stale result never applies to a different account
+    const [adminCheck, setAdminCheck] = useState<{ userId: string; isAdmin: boolean } | null>(null);
     const router = useRouter();
 
     useEffect(() => {
-        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
-        const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string;
-        const supabase = createBrowserClient(supabaseUrl, supabaseKey);
+        const supabase = createClient();
 
         const getUser = async () => {
             const { data, error } = await supabase.auth.getUser();
             if (data?.user) {
                 setUser(data.user);
-                setIsAdminUser(await isAdmin(supabase));
-            } else {
-                setUser(null);
+            } else if (isAuthApiError(error) && error.code && invalidSessionCodes.has(error.code)) {
+                // The account is no longer valid (deleted, banned or revoked). proxy.ts only checks the
+                // token locally, so getUser is what catches these. Clearing the local session fires
+                // SIGNED_OUT, and the listener below takes it to /login.
+                await supabase.auth.signOut({ scope: 'local' });
+            } else if (error && !isAuthSessionMissingError(error)) {
+                // A network failure, rate limit, server error or any other unexpected error: keep any
+                // session user from the listener, and offer a retry if there isn't one rather than a blank page
+                setLoadFailed(true);
             }
             setIsLoading(false);
         };
@@ -41,7 +50,6 @@ export default function Account() {
                     setUser(session.user);
                 } else {
                     setUser(null);
-                    setIsAdminUser(false);
                     if (event === 'SIGNED_OUT') {
                         router.push('/login');
                     }
@@ -56,14 +64,32 @@ export default function Account() {
         };
     }, [router]);
 
+    // Re-checked whenever the signed-in user changes. Kept out of the auth listener,
+    // since awaiting Supabase calls inside onAuthStateChange can deadlock.
+    const userId = user?.id;
+    useEffect(() => {
+        if (!userId) return;
+        const supabase = createClient();
+        let cancelled = false;
+        isAdmin(supabase)
+            // A failed check counts as not admin, so it can't leave the button slot hanging
+            .catch(() => false)
+            .then((result) => {
+                if (!cancelled) setAdminCheck({ userId, isAdmin: result });
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [userId]);
+
     const handleLogout = async () => {
         setIsLoggingOut(true);
         try {
-            const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
-            const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string;
-            const supabase = createBrowserClient(supabaseUrl, supabaseKey);
+            const supabase = createClient();
 
-            await supabase.auth.signOut();
+            // signOut reports failure by returning an error, not by throwing
+            const { error } = await supabase.auth.signOut();
+            if (error) throw error;
             // The auth state listener will handle the redirect
         } catch (error) {
             console.error('Error logging out:', error);
@@ -80,6 +106,20 @@ export default function Account() {
                     <span className="font-geist-mono text-sm uppercase text-white/70">
                         Loading
                     </span>
+                </div>
+            </div>
+        );
+    }
+
+    if (!user && loadFailed) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="flex flex-col items-center gap-4">
+                    <p className="font-geist-mono text-xs uppercase text-white/30">Couldn&apos;t load your account</p>
+                    <p className="text-sm text-white/40">Check your connection and try again.</p>
+                    <Button onClick={() => window.location.reload()} className="mt-2">
+                        Try again
+                    </Button>
                 </div>
             </div>
         );
@@ -150,32 +190,11 @@ export default function Account() {
                             </span>
                             <p className="mt-3 font-geist-mono text-base text-white/80 break-all">{user.id}</p>
                         </div>
-
-                        {/* Member since */}
-                        {user.created_at && (
-                            <div className="rounded-lg border border-white/10 bg-neutral-950 px-5 py-5 transition hover:border-white/20">
-                                <span className="font-geist-mono text-sm uppercase text-white/70">
-                                    Member Since
-                                </span>
-                                <p className="mt-3 text-lg md:text-xl text-white/90">
-                                    {new Date(user.created_at).toLocaleDateString('en-NZ', {
-                                        year: 'numeric',
-                                        month: 'long',
-                                        day: 'numeric',
-                                        timeZone: 'Pacific/Auckland',
-                                    })}
-                                </p>
-                            </div>
-                        )}
                     </div>
 
                     {/* Action buttons */}
                     <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
-                        {isAdminUser && (
-                            <Button href="/admin">
-                                Admin Dashboard
-                            </Button>
-                        )}
+                        {/* Log Out comes first so it stays put when Admin Dashboard appears */}
                         <Button
                             onClick={handleLogout}
                             disabled={isLoggingOut}
@@ -189,6 +208,12 @@ export default function Account() {
                                 'Log Out'
                             )}
                         </Button>
+                        {/* Only a result checked for this user counts, so a previous account's check never shows it */}
+                        {adminCheck?.userId === user.id && adminCheck.isAdmin && (
+                            <Button href="/admin">
+                                Admin Dashboard
+                            </Button>
+                        )}
                     </div>
                 </Card>
             </div>

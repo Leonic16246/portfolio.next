@@ -7,7 +7,6 @@ const push = vi.fn()
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
-  usePathname: () => '/pc',
 }))
 
 beforeEach(() => {
@@ -86,6 +85,25 @@ describe('PCSearch', () => {
 
     expect(input()).toHaveValue('')
     expect(push).toHaveBeenCalledWith('/pc')
+  })
+
+  it('keeps the active sort when searching', async () => {
+    const user = userEvent.setup()
+    render(<PCSearch sort="-name" />)
+
+    await user.type(input(), 'rtx')
+    await user.click(submit())
+
+    expect(push).toHaveBeenCalledWith('/pc?search=rtx&sort=-name')
+  })
+
+  it('keeps the active sort when clearing', async () => {
+    const user = userEvent.setup()
+    render(<PCSearch search="i7" sort="name" />)
+
+    await user.click(clear()!)
+
+    expect(push).toHaveBeenCalledWith('/pc?sort=name')
   })
 
   it('follows the active search when it changes from outside', () => {

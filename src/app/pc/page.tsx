@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import PCSearch from './PCSearch';
+import { pcHref } from './pc-href';
 import Card from '@/components/card/card';
 import { getPCList } from '@/lib/pc';
 
@@ -27,13 +28,9 @@ function SortLink({
   const isDesc = direction === 'descending';
   const nextSort = isAsc ? `-${field}` : field;
 
-  const params = new URLSearchParams();
-  if (search) params.set('search', search);
-  params.set('sort', nextSort);
-
   return (
     <Link
-      href={`/pc?${params.toString()}`}
+      href={pcHref({ search, sort: nextSort })}
       // py-3/-my-3 grows the tap target to 44px without changing the header row's height
       className="inline-flex items-center gap-1 py-3 -my-3 hover:text-white/80 transition-colors"
     >
@@ -49,12 +46,19 @@ function SortLink({
   );
 }
 
+/** A repeated key (?sort=a&sort=b) arrives as an array; use the first value. */
+function first(value?: string | string[]) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
 export default async function PC({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string; search?: string }>;
+  searchParams: Promise<{ sort?: string | string[]; search?: string | string[] }>;
 }) {
-  const { sort, search } = await searchParams;
+  const params = await searchParams;
+  const sort = first(params.sort);
+  const search = first(params.search);
   const data = await getPCList(search);
   const failed = data === null;
 
@@ -80,7 +84,7 @@ export default async function PC({
 
         {/* Search */}
         <div className="w-full">
-          <PCSearch search={search} />
+          <PCSearch search={search} sort={sort} />
         </div>
 
         {/* Results */}
