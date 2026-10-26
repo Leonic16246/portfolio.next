@@ -25,4 +25,10 @@ describe('PostDate', () => {
 
     expect(screen.getByText('19/01/2026, 21:19 NZDT').getAttribute('datetime')).toBe('2026-01-19T08:19:27.173Z')
   })
+
+  it('renders nothing for a malformed date instead of throwing', () => {
+    const { container } = render(<PostDate date="not a date" />)
+
+    expect(container).toBeEmptyDOMElement()
+  })
 })

@@ -2,6 +2,7 @@
 
 import { useRouter, usePathname } from 'next/navigation';
 import { useState } from 'react';
+import Button from '@/components/button/button'
 
 export default function PCSearch({ search }: { search?: string }) {
   const router = useRouter();
@@ -49,12 +50,9 @@ export default function PCSearch({ search }: { search?: string }) {
           </button>
         )}
       </div>
-      <button
-        type="submit"
-        className="cursor-pointer rounded-xl bg-white/90 px-6 py-3 text-sm font-geist-mono text-black transition hover:bg-white/80 active:scale-95"
-      >
+      <Button type="submit">
         Search
-      </button>
+      </Button>
     </form>
 
   );

@@ -1,6 +1,7 @@
 'use client'
 
 import Card from '@/components/card/card'
+import Button from '@/components/button/button'
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -61,12 +62,9 @@ export default function Projects() {
         <div className="flex flex-col items-center gap-4">
           <p className="font-geist-mono text-xs uppercase text-white/30">Failed to load projects</p>
           <p className="text-sm text-white/40">{error}</p>
-          <button
-            onClick={loadProjects}
-            className="mt-2 rounded-full border border-white/15 px-6 py-2.5 text-sm font-light text-white/80 transition hover:bg-white/5 hover:border-white/25 active:scale-95"
-          >
+          <Button onClick={loadProjects} className="mt-2">
             Try again
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -127,14 +125,9 @@ export default function Projects() {
                 </div>
                 {project.source && (
                   <div className="pt-3">
-                    <a
-                      href={project.source}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-xl border border-white/10 px-5 py-3 text-base font-geist-mono uppercase text-white/80 transition hover:bg-white/5 hover:border-white/20 hover:text-white/90 inline-flex items-center gap-2"
-                    >
+                    <Button href={project.source} external>
                       Source Code <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
-                    </a>
+                    </Button>
                   </div>
                 )}
               </div>

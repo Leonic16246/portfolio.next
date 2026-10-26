@@ -1,4 +1,5 @@
 import Card from '@/components/card/card'
+import Button from '@/components/button/button'
 import Link from 'next/link'
 import Image from 'next/image'
 import logo from '../../public/images/CherryTreeGlyph.png'
@@ -31,20 +32,8 @@ export default function Home() {
                 Welcome to my portfolio.
               </h3>
               <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Link
-                  href="/files/Leon_Lee_CV_2026.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-lg border border-white/25 px-5 py-2.5 text-center text-white/90 transition hover:bg-white/5 hover:border-white/50 active:scale-95"
-                >
-                  View CV
-                </Link>
-                <Link
-                  href="/contact"
-                  className="rounded-lg border border-white/25 px-5 py-2.5 text-center text-white/90 transition hover:bg-white/5 hover:border-white/50 active:scale-95"
-                >
-                  Contact Me
-                </Link>
+                <Button href="/files/Leon_Lee_CV_2026.pdf" external>View CV</Button>
+                <Button href="/contact">Contact Me</Button>
               </div>
             </div>
 
@@ -83,7 +72,7 @@ export default function Home() {
                 {group.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="px-4 py-2 rounded-xl border border-white/10 font-geist-mono  text-base text-white/80 hover:text-white/90 hover:border-white/20 transition mt-2"
+                    className="px-4 py-2 rounded-lg border border-white/10 hover:border-white/15 font-geist-mono text-base text-white/80 hover:text-white/90 transition mt-2"
                   >
                     {skill}
                   </span>
@@ -103,7 +92,7 @@ export default function Home() {
             {projects.map((project, i) => (
               <div
                 key={i}
-                className="rounded-lg border border-white/10 bg-neutral-950 overflow-hidden transition hover:border-white/20 duration-200 flex flex-col"
+                className="rounded border border-white/10 bg-neutral-950 overflow-hidden transition hover:border-white/20 duration-200 flex flex-col"
               >
 
                 {/* Image */}
@@ -126,7 +115,7 @@ export default function Home() {
                     {project.skills.map((tech, j) => (
                       <span
                         key={j}
-                        className="px-4 py-2 rounded-xl border border-white/10 transition hover:border-white/20 hover:text-white/90 font-geist-mono text-base text-white/80"
+                        className="px-4 py-2 rounded-lg border border-white/10 transition hover:border-white/20 hover:text-white/90 font-geist-mono text-base text-white/80"
                       >
                         {tech}
                       </span>
@@ -134,14 +123,9 @@ export default function Home() {
                   </div>
                   {project.source && (
                     <div className="pt-3">
-                      <a
-                        href={project.source}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-xl border border-white/10 px-5 py-3 text-base font-geist-mono uppercase text-white/80 transition hover:bg-white/5 hover:border-white/20 hover:text-white/90 inline-flex items-center gap-2"
-                      >
+                      <Button href={project.source} external>
                         Source Code <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
-                      </a>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -150,12 +134,9 @@ export default function Home() {
           </div>
 
           <div className="mt-8">
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-base font-geist-mono uppercase text-white/80 transition hover:bg-white/5 hover:border-white/20 hover:text-white/90"
-            >
+            <Button href="/projects">
               View all projects <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
-            </Link>
+            </Button>
           </div>
         </Card>
       </div>

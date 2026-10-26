@@ -1,5 +1,5 @@
 import Card from '@/components/card/card'
-import Link from 'next/link'
+import Button from '@/components/button/button'
 
 export default function ConfirmEmail() {
   return (
@@ -20,12 +20,9 @@ export default function ConfirmEmail() {
               your account, then log in.
             </h3>
             <div className="mt-8 flex items-center gap-4">
-              <Link
-                href="/login"
-                className="rounded-full border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95"
-              >
+              <Button href="/login">
                 Login
-              </Link>
+              </Button>
             </div>
           </div>
         </Card>

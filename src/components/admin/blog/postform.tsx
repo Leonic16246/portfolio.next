@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import { useRouter } from 'next/navigation'
 import PostContent from '@/components/blog/post-content'
+import Button from '@/components/button/button'
 
 interface PostFormProps {
   userId: string
@@ -188,20 +189,15 @@ export default function PostForm({ userId, post }: PostFormProps) {
       </div>
 
       <div className="flex flex-wrap justify-end gap-4">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="rounded-full border-2 border-white/25 px-6 py-2.5 text-center text-white/90 transition hover:bg-white/5 hover:border-white/50 active:scale-95"
-        >
+        <Button onClick={() => router.back()}>
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
           disabled={loading}
-          className="rounded-full border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading ? 'Saving...' : post ? 'Update Post' : 'Create Post'}
-        </button>
+        </Button>
       </div>
     </form>
   )

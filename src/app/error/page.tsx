@@ -1,5 +1,5 @@
 import Card from '@/components/card/card'
-import Link from 'next/link'
+import Button from '@/components/button/button'
 
 export default function ErrorPage() {
   return (
@@ -19,12 +19,9 @@ export default function ErrorPage() {
               We encountered an unexpected error while processing your request.
             </h3>
             <div className="mt-8 flex items-center gap-4">
-              <Link
-                href="/"
-                className="rounded-full border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95"
-              >
+              <Button href="/">
                 Go Home
-              </Link>
+              </Button>
             </div>
           </div>
         </Card>

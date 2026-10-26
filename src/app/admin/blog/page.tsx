@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import Card from '@/components/card/card'
+import Button from '@/components/button/button'
 import DeleteButton from '@/components/admin/blog/deletebutton'
 import PostDate from '@/components/post-date/post-date'
 
@@ -28,12 +29,9 @@ export default async function AdminPost() {
               {count} post{count !== 1 ? 's' : ''}
             </p>
           </div>
-          <Link
-            href="/admin/blog/new"
-            className="shrink-0 rounded-lg border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95"
-          >
+          <Button href="/admin/blog/new" className="shrink-0">
             New post
-          </Link>
+          </Button>
         </div>
       </Card>
 

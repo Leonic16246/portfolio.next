@@ -12,6 +12,8 @@ interface PostDateProps {
 /** A post's date and time in New Zealand time, the same for every reader. */
 export default function PostDate({ date, format = 'numeric', className }: PostDateProps) {
   const value = new Date(date)
+  // A malformed timestamp would make toISOString() throw and take the whole page down
+  if (isNaN(value.getTime())) return null
 
   return (
     // toISOString: HTML allows at most 3 fractional-second digits, Supabase timestamps carry 6

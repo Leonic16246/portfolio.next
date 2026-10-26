@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import { useRouter } from 'next/navigation';
+import Button from '@/components/button/button'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string;
@@ -187,20 +188,16 @@ export default function SubmitPC() {
                         </div>
 
                         <div className="flex gap-4 pt-4">
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={loading}
-                                className="flex-1 rounded-full border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="flex-1"
                             >
                                 {loading ? 'Submitting...' : 'Submit PC'}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => router.push('/pc')}
-                                className="rounded-full border-2 border-white/25 px-6 py-2.5 text-center text-white/90 transition hover:bg-white/5 hover:border-white/50 active:scale-95 disabled:opacity-50"
-                            >
+                            </Button>
+                            <Button onClick={() => router.push('/pc')}>
                                 Cancel
-                            </button>
+                            </Button>
                         </div>
                     </form>
         </div>

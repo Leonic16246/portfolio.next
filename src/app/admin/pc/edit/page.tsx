@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import Button from '@/components/button/button'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string;
@@ -277,13 +278,12 @@ export default function EditPC() {
           <h1 className="text-3xl md:text-4xl font-bold text-white/90">
             Edit PC Components 
           </h1>
-          <button
+          <Button
             onClick={handleInsert}
             disabled={editingItem !== null || operationLoading}
-            className="rounded-full border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Add New PC
-          </button>
+          </Button>
         </div>
 
         <div className="relative w-full rounded border-2 border-white/5 bg-neutral-950 overflow-hidden">

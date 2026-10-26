@@ -15,14 +15,14 @@ export default function AdminNav({ email }: { email?: string }) {
             <Link
               key={href}
               href={href}
-              className="font-geist-mono uppercase text-white/60 hover:text-white transition-colors"
+              className="font-geist-mono text-sm uppercase text-white/60 hover:text-white transition-colors"
             >
               {label}
             </Link>
           ))}
         </div>
-        <div className="flex items-center gap-6">
-          <span className="font-geist-mono text-white/40 truncate">
+        <div className="flex min-w-0 items-center gap-6">
+          <span className="min-w-0 font-geist-mono text-sm text-white/40 truncate">
             {email}
           </span>
           <Link

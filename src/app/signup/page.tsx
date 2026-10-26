@@ -1,6 +1,7 @@
 'use client'
 
 import Card from '@/components/card/card'
+import Button from '@/components/button/button'
 import { signup } from './actions'
 import Link from 'next/link'
 import { useState, useActionState } from 'react'
@@ -121,13 +122,12 @@ export default function SignupPage() {
                 </div>
 
                 <div className="flex items-center gap-4 pt-2">
-                  <button
+                  <Button
                     type="submit"
                     disabled={!isPasswordValid || !password}
-                    className="rounded-full border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Sign Up
-                  </button>
+                  </Button>
                   <Link
                     href="/login"
                     className="font-geist-mono text-sm uppercase text-white/70 transition hover:text-white/90"

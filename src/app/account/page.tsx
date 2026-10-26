@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import { User } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
+import Button from '@/components/button/button'
 
 export default function Account() {
     const [user, setUser] = useState<User | null>(null);
@@ -165,16 +166,12 @@ export default function Account() {
 
                     {/* Action buttons */}
                     <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
-                        <button
-                            onClick={() => router.push('/admin')}
-                            className="rounded-full border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95"
-                        >
+                        <Button onClick={() => router.push('/admin')}>
                             Admin Dashboard
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                             onClick={handleLogout}
                             disabled={isLoggingOut}
-                            className="rounded-full border-2 border-white/25 px-6 py-2.5 text-center text-white/90 transition hover:bg-white/5 hover:border-white/50 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {isLoggingOut ? (
                                 <span className="inline-flex items-center justify-center gap-2">
@@ -184,7 +181,7 @@ export default function Account() {
                             ) : (
                                 'Log Out'
                             )}
-                        </button>
+                        </Button>
                     </div>
                 </Card>
             </div>

@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import { isValidElement, type ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkBreaks from 'remark-breaks'
@@ -43,7 +43,9 @@ export default function PostContent({ content }: PostContentProps) {
           },
           // Fenced blocks are handled at the <pre> level so inline `code` keeps the prose styling above.
           pre({ children }) {
-            const { className, children: code } = (children as ReactElement<{ className?: string; children?: ReactNode }>).props
+            // Anything other than a single <code> child (e.g. from a future plugin) renders as a plain <pre>.
+            if (!isValidElement<{ className?: string; children?: ReactNode }>(children)) return <pre>{children}</pre>
+            const { className, children: code } = children.props
             const language = /language-(\w+)/.exec(className || '')?.[1] ?? 'text'
             return (
               <SyntaxHighlighter
@@ -69,7 +71,7 @@ export default function PostContent({ content }: PostContentProps) {
                   },
                 }}
               >
-                {String(code).replace(/\n$/, '')}
+                {String(code ?? '').replace(/\n$/, '')}
               </SyntaxHighlighter>
             )
           },

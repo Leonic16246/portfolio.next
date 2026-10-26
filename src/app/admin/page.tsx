@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import Link from 'next/link'
 import Card from '@/components/card/card'
+import Button from '@/components/button/button'
 
 export default async function AdminDashboard() {
   const supabase = await createClient()
@@ -32,12 +32,9 @@ export default async function AdminDashboard() {
           Dashboard
         </h1>
         <div className="mt-8">
-          <Link
-            href="/admin/blog/new"
-            className="inline-block rounded-lg border-2 bg-white/90 px-6 py-2.5 text-center text-black transition hover:bg-white/75 active:scale-95"
-          >
+          <Button href="/admin/blog/new">
             Create New Post
-          </Link>
+          </Button>
         </div>
       </Card>
 
