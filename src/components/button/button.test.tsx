@@ -13,6 +13,7 @@ describe('Button', () => {
     const link = screen.getByRole('link', { name: 'Source' })
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(link).toHaveAttribute('href', 'https://example.com')
   })
 
   it('renders a non-submitting button without an href', () => {

@@ -46,7 +46,7 @@ export default function PostContent({ content }: PostContentProps) {
             // Anything other than a single <code> child (e.g. from a future plugin) renders as a plain <pre>.
             if (!isValidElement<{ className?: string; children?: ReactNode }>(children)) return <pre>{children}</pre>
             const { className, children: code } = children.props
-            const language = /language-(\w+)/.exec(className || '')?.[1] ?? 'text'
+            const language = /language-(\S+)/.exec(className || '')?.[1] ?? 'text'
             return (
               <SyntaxHighlighter
                 PreTag="div"
@@ -62,9 +62,12 @@ export default function PostContent({ content }: PostContentProps) {
                   textShadow: 'none',
                   fontSize: '0.875rem',
                 }}
+                // Overriding codeTagProps drops the library's defaults, so restore its class and per-language style
                 codeTagProps={{
+                  className: `language-${language}`,
                   style: {
                     ...oneDark['code[class*="language-"]'],
+                    ...oneDark[`code[class*="language-${language}"]`],
                     background: 'transparent',
                     textShadow: 'none',
                     fontFamily: 'var(--font-geist-mono)',

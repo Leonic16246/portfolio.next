@@ -2,6 +2,7 @@
 
 import Card from '@/components/card/card'
 import Button from '@/components/button/button'
+import Tag from '@/components/tag/tag'
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -115,12 +116,7 @@ export default function Projects() {
                 <p className="text-base md:text-lg text-white/80 flex-1">{project.desc}</p>
                 <div className="flex flex-wrap gap-2 pt-2">
                   {project.skills.map((tech: string, j: number) => (
-                    <span
-                      key={j}
-                      className="px-4 py-2 rounded-xl border border-white/10 transition hover:border-white/20 hover:text-white/90 font-geist-mono text-sm text-white/80"
-                    >
-                      {tech}
-                    </span>
+                    <Tag key={j}>{tech}</Tag>
                   ))}
                 </div>
                 {project.source && (

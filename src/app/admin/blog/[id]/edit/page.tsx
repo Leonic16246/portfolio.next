@@ -30,7 +30,7 @@ export default async function AdminEditPost({ params }: PageProps) {
   return (
     <>
       <Card>
-        <h1 className="text-5xl md:text-8xl font-bold text-white/90">
+        <h1 className="text-4xl md:text-6xl font-bold text-white/90">
           Edit Post
         </h1>
         <p className="mt-4 font-geist-mono text-base md:text-lg uppercase text-white/70 break-words">

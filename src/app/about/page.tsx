@@ -1,4 +1,5 @@
 import Card from '@/components/card/card'
+import Tag from '@/components/tag/tag'
 import skills from "../../../public/data/skills.json"
 import education from "../../../public/data/education.json"
 import experience from "../../../public/data/experience.json"
@@ -32,12 +33,7 @@ export default function About() {
                 <span className="font-geist-mono text-base md:text-lg uppercase text-white/80 mt-4">{group.label}</span>
                 <div className="flex flex-wrap gap-4">
                   {group.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="px-4 py-2 rounded-xl border border-white/10 font-geist-mono text-base text-white/80 hover:text-white/90 hover:border-white/20 transition mt-2"
-                    >
-                      {skill}
-                    </span>
+                    <Tag key={skill} className="mt-2">{skill}</Tag>
                   ))}
                 </div>
               </div>

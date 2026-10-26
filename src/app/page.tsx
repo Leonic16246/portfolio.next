@@ -1,5 +1,6 @@
 import Card from '@/components/card/card'
 import Button from '@/components/button/button'
+import Tag from '@/components/tag/tag'
 import Link from 'next/link'
 import Image from 'next/image'
 import logo from '../../public/images/CherryTreeGlyph.png'
@@ -70,12 +71,7 @@ export default function Home() {
               <span className="font-geist-mono text-base md:text-lg uppercase text-white/80 mt-4">{group.label}</span>
               <div className="flex flex-wrap gap-4">
                 {group.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="px-4 py-2 rounded-lg border border-white/10 hover:border-white/15 font-geist-mono text-base text-white/80 hover:text-white/90 transition mt-2"
-                  >
-                    {skill}
-                  </span>
+                  <Tag key={skill} className="mt-2">{skill}</Tag>
                 ))}
               </div>
             </div>
@@ -113,12 +109,7 @@ export default function Home() {
                   <p className="text-base md:text-lg text-white/80">{project.desc}</p>
                   <div className="flex flex-wrap gap-2 pt-2">
                     {project.skills.map((tech, j) => (
-                      <span
-                        key={j}
-                        className="px-4 py-2 rounded-lg border border-white/10 transition hover:border-white/20 hover:text-white/90 font-geist-mono text-base text-white/80"
-                      >
-                        {tech}
-                      </span>
+                      <Tag key={j}>{tech}</Tag>
                     ))}
                   </div>
                   {project.source && (

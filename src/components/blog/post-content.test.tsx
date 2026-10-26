@@ -11,5 +11,6 @@ describe('PostContent', () => {
   it('highlights a fenced block', () => {
     const { container } = render(<PostContent content={'```js\nconst x = 1\n```'} />)
     expect(container).toHaveTextContent('const x = 1')
+    expect(container.querySelector('code.language-js')).toBeInTheDocument()
   })
 })

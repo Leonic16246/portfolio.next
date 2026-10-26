@@ -3,7 +3,7 @@ import Link from 'next/link'
 const adminLinks = [
   { href: '/admin', label: 'Dashboard' },
   { href: '/admin/blog', label: 'Posts' },
-  { href: '/admin/blog/new', label: 'Create Post' },
+  { href: '/admin/blog/new', label: 'New Post' },
 ]
 
 export default function AdminNav({ email }: { email?: string }) {

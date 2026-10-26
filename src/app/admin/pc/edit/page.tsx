@@ -281,6 +281,7 @@ export default function EditPC() {
           <Button
             onClick={handleInsert}
             disabled={editingItem !== null || operationLoading}
+            className="whitespace-nowrap"
           >
             Add New PC
           </Button>
@@ -292,16 +293,16 @@ export default function EditPC() {
             <table className="w-full">
               <thead className="border-b border-white/10">
                 <tr>
-                  <th className="py-4 pr-6 text-left font-geist-mono text-sm uppercase text-white/70">
+                  <th className="px-6 py-4 text-left font-geist-mono text-sm uppercase text-white/70">
                     Name
                   </th>
-                  <th className="py-4 pr-6 text-left font-geist-mono text-sm uppercase text-white/70">
+                  <th className="px-6 py-4 text-left font-geist-mono text-sm uppercase text-white/70">
                     CPU
                   </th>
-                  <th className="py-4 pr-6 text-left font-geist-mono text-sm uppercase text-white/70">
+                  <th className="px-6 py-4 text-left font-geist-mono text-sm uppercase text-white/70">
                     GPU
                   </th>
-                  <th className="py-4 pr-6 text-left font-geist-mono text-sm uppercase text-white/70">
+                  <th className="px-6 py-4 text-left font-geist-mono text-sm uppercase text-white/70">
                     Actions
                   </th>
                 </tr>
@@ -366,7 +367,7 @@ export default function EditPC() {
                       editingItem?.pc_id === item.pc_id ? 'bg-white/[0.05]' : ''
                     }`}
                   >
-                    <td className="py-4 pr-6 text-white/90 break-words">
+                    <td className="px-6 py-4 text-white/90 break-words">
                       {editingItem?.pc_id === item.pc_id ? (
                         <input
                           type="text"
@@ -378,7 +379,7 @@ export default function EditPC() {
                         item.name || '-'
                       )}
                     </td>
-                    <td className="py-4 pr-6 text-white/80 break-words">
+                    <td className="px-6 py-4 text-white/80 break-words">
                       {editingItem?.pc_id === item.pc_id ? (
                         <input
                           type="text"
@@ -390,7 +391,7 @@ export default function EditPC() {
                         item.cpu || '-'
                       )}
                     </td>
-                    <td className="py-4 pr-6 text-white/80 break-words">
+                    <td className="px-6 py-4 text-white/80 break-words">
                       {editingItem?.pc_id === item.pc_id ? (
                         <input
                           type="text"

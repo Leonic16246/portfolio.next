@@ -6,11 +6,13 @@ import { createBrowserClient } from '@supabase/ssr';
 import { User } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import Button from '@/components/button/button'
+import { isAdmin } from '@/lib/auth/is-admin'
 
 export default function Account() {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [isAdminUser, setIsAdminUser] = useState(false);
     const router = useRouter();
 
     useEffect(() => {
@@ -22,6 +24,7 @@ export default function Account() {
             const { data, error } = await supabase.auth.getUser();
             if (data?.user) {
                 setUser(data.user);
+                setIsAdminUser(await isAdmin(supabase));
             } else {
                 setUser(null);
             }
@@ -38,6 +41,7 @@ export default function Account() {
                     setUser(session.user);
                 } else {
                     setUser(null);
+                    setIsAdminUser(false);
                     if (event === 'SIGNED_OUT') {
                         router.push('/login');
                     }
@@ -154,10 +158,11 @@ export default function Account() {
                                     Member Since
                                 </span>
                                 <p className="mt-3 text-lg md:text-xl text-white/90">
-                                    {new Date(user.created_at).toLocaleDateString('en-US', {
+                                    {new Date(user.created_at).toLocaleDateString('en-NZ', {
                                         year: 'numeric',
                                         month: 'long',
-                                        day: 'numeric'
+                                        day: 'numeric',
+                                        timeZone: 'Pacific/Auckland',
                                     })}
                                 </p>
                             </div>
@@ -166,9 +171,11 @@ export default function Account() {
 
                     {/* Action buttons */}
                     <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
-                        <Button onClick={() => router.push('/admin')}>
-                            Admin Dashboard
-                        </Button>
+                        {isAdminUser && (
+                            <Button href="/admin">
+                                Admin Dashboard
+                            </Button>
+                        )}
                         <Button
                             onClick={handleLogout}
                             disabled={isLoggingOut}

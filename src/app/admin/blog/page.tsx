@@ -67,7 +67,7 @@ export default async function AdminPost() {
                         {post.published ? 'Published' : 'Draft'}
                       </span>
                     </td>
-                    <td className="py-4 pr-6 font-geist-mono text-sm text-white/70 whitespace-nowrap">
+                    <td className="py-4 pr-6 font-geist-mono text-sm text-white/70">
                       <PostDate date={post.created_at} />
                     </td>
                     <td className="py-4 text-right whitespace-nowrap">

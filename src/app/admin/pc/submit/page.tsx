@@ -195,7 +195,7 @@ export default function SubmitPC() {
                             >
                                 {loading ? 'Submitting...' : 'Submit PC'}
                             </Button>
-                            <Button onClick={() => router.push('/pc')}>
+                            <Button href="/pc">
                                 Cancel
                             </Button>
                         </div>
