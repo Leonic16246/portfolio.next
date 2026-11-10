@@ -11,6 +11,9 @@ import { isAdmin } from '@/lib/auth/is-admin'
 // getUser error codes meaning the account or session itself is no longer valid
 const invalidSessionCodes = new Set(['user_not_found', 'session_not_found', 'user_banned', 'bad_jwt']);
 
+// Waits before each retry of a failed admin check; once they run out the failure is logged
+const ADMIN_CHECK_RETRY_DELAYS_MS = [1000, 4000];
+
 export default function Account() {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -22,11 +25,16 @@ export default function Account() {
 
     useEffect(() => {
         const supabase = createClient();
+        let cancelled = false;
+        // Set by the listener below. getUser can resolve after a sign-out with the user it fetched
+        // beforehand, and that stale result must not bring the account back on screen.
+        let sessionCleared = false;
 
         const getUser = async () => {
             const { data, error } = await supabase.auth.getUser();
+            if (cancelled) return;
             if (data?.user) {
-                setUser(data.user);
+                if (!sessionCleared) setUser(data.user);
             } else if (isAuthApiError(error) && error.code && invalidSessionCodes.has(error.code)) {
                 // The account is no longer valid (deleted, banned or revoked). proxy.ts only checks the
                 // token locally, so getUser is what catches these. Clearing the local session fires
@@ -46,6 +54,7 @@ export default function Account() {
         // Listen for auth state changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
             async (event, session) => {
+                sessionCleared = !session?.user;
                 if (session?.user) {
                     setUser(session.user);
                 } else {
@@ -60,6 +69,7 @@ export default function Account() {
 
         // Cleanup subscription on unmount
         return () => {
+            cancelled = true;
             subscription?.unsubscribe();
         };
     }, [router]);
@@ -71,14 +81,28 @@ export default function Account() {
         if (!userId) return;
         const supabase = createClient();
         let cancelled = false;
-        isAdmin(supabase)
-            // A failed check counts as not admin, so it can't leave the button slot hanging
-            .catch(() => false)
-            .then((result) => {
+        let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+        // A failed check stores nothing, so it is never mistaken for "not an admin"; it is retried instead
+        const check = async (attempt: number) => {
+            try {
+                const result = await isAdmin(supabase);
                 if (!cancelled) setAdminCheck({ userId, isAdmin: result });
-            });
+            } catch (error) {
+                if (cancelled) return;
+                const delay = ADMIN_CHECK_RETRY_DELAYS_MS[attempt];
+                if (delay === undefined) {
+                    console.error('Admin check failed:', error);
+                    return;
+                }
+                retryTimer = setTimeout(() => check(attempt + 1), delay);
+            }
+        };
+        check(0);
+
         return () => {
             cancelled = true;
+            clearTimeout(retryTimer);
         };
     }, [userId]);
 

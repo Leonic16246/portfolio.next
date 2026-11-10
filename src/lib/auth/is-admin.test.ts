@@ -19,8 +19,9 @@ describe('isAdmin', () => {
     await expect(isAdmin(supabase)).resolves.toBe(false)
   })
 
-  it('returns false when rpc errors, even if data is true', async () => {
-    const supabase = mockSupabase({ data: true, error: new Error('boom') })
-    await expect(isAdmin(supabase)).resolves.toBe(false)
+  it('throws when rpc errors, even if data is true', async () => {
+    const error = new Error('boom')
+    const supabase = mockSupabase({ data: true, error })
+    await expect(isAdmin(supabase)).rejects.toBe(error)
   })
 })
