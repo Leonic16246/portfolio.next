@@ -21,6 +21,7 @@ export default function PostContent({ content }: PostContentProps) {
       prose-li:text-white/80 prose-li:marker:text-white/40
       prose-strong:text-white/90
       prose-headings:text-white/90 prose-headings:font-semibold
+      prose-h2:rounded prose-h2:border-l-4 prose-h2:border-white/25 prose-h2:bg-white/5 prose-h2:px-3 prose-h2:py-1
       prose-a:text-white/90 prose-a:underline prose-a:decoration-white/30 prose-a:underline-offset-4 prose-a:hover:decoration-white/80 prose-a:transition-colors
       prose-code:before:content-none prose-code:after:content-none
       prose-code:text-white/90 prose-code:font-normal prose-code:font-geist-mono prose-code:text-[0.875em]
