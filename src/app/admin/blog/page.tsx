@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import Card from '@/components/card/card'
-import Button from '@/components/button/button'
 import DeleteButton from '@/components/admin/blog/deletebutton'
 import PostDate from '@/components/post-date/post-date'
 
@@ -20,19 +19,12 @@ export default async function AdminPost() {
   return (
     <>
       <Card>
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
-          <div>
-            <h1 className="text-4xl md:text-6xl font-bold text-white/90">
-              Posts
-            </h1>
-            <p className="mt-4 font-geist-mono text-base md:text-lg uppercase text-white/70">
-              {count} post{count !== 1 ? 's' : ''}
-            </p>
-          </div>
-          <Button href="/admin/blog/new" className="shrink-0">
-            New post
-          </Button>
-        </div>
+        <h1 className="text-4xl md:text-6xl font-bold text-white/90">
+          Posts
+        </h1>
+        <p className="mt-4 font-geist-mono text-base md:text-lg uppercase text-white/70">
+          {count} post{count !== 1 ? 's' : ''}
+        </p>
       </Card>
 
       {count > 0 ? (

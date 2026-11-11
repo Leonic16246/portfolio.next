@@ -29,116 +29,113 @@ export default function SignupPage() {
   ]
 
   return (
-    <div className="min-h-screen py-8">
+    <div className="flex flex-col items-center gap-8 content-width">
 
-      <div className="flex flex-col items-center gap-8 content-width">
+      {/* Signup card */}
+      <Card>
+        <div className="flex flex-col max-w-2xl">
+            <p className="text-5xl md:text-7xl font-light text-white/80">Welcome</p>
+            <h1 className="text-5xl md:text-7xl font-bold text-white/90">Sign up</h1>
 
-        {/* Signup card */}
-        <Card>
-          <div className="flex flex-col max-w-2xl">
-              <p className="text-5xl md:text-7xl font-light text-white/80">Welcome</p>
-              <h1 className="text-5xl md:text-7xl font-bold text-white/90">Sign up</h1>
+            <form action={formAction} className="mt-8 flex flex-col gap-6">
 
-              <form action={formAction} className="mt-8 flex flex-col gap-6">
+              {state?.error && (
+                <div className="rounded-lg border border-white/25 bg-white/5 px-5 py-4">
+                  <span className="font-geist-mono text-sm uppercase text-white/70">
+                    Error
+                  </span>
+                  <p className="mt-2 text-white/90">{state.error}</p>
+                </div>
+              )}
 
-                {state?.error && (
-                  <div className="rounded-lg border border-white/25 bg-white/5 px-5 py-4">
-                    <span className="font-geist-mono text-sm uppercase text-white/70">
-                      Error
-                    </span>
-                    <p className="mt-2 text-white/90">{state.error}</p>
-                  </div>
-                )}
+              <div className="flex flex-col gap-4">
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="block font-geist-mono text-sm uppercase text-white/70 mb-2"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    autoFocus
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-4 py-3 rounded-lg border border-white/10 bg-black/40 text-white/90 placeholder-white/40 transition focus:outline-none focus:border-white/25"
+                    placeholder="Enter your email"
+                  />
+                </div>
 
-                <div className="flex flex-col gap-4">
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className="block font-geist-mono text-sm uppercase text-white/70 mb-2"
+                <div>
+                  <label
+                    htmlFor="password"
+                    className="block font-geist-mono text-sm uppercase text-white/70 mb-2"
+                  >
+                    Password
+                  </label>
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onFocus={() => setShowRequirements(true)}
+                    aria-invalid={password ? !isPasswordValid : undefined}
+                    aria-describedby="password-requirements"
+                    className={`w-full px-4 py-3 rounded-lg border bg-black/40 text-white/90 placeholder-white/40 transition focus:outline-none focus:border-white/25 ${
+                      password && !isPasswordValid ? 'border-white/40' : 'border-white/10'
+                    }`}
+                    placeholder="Enter your password"
+                  />
+
+                  {/* Password Requirements */}
+                  {(showRequirements || password) && (
+                    <div
+                      id="password-requirements"
+                      className="mt-3 rounded-lg border border-white/10 bg-black/40 px-5 py-4"
                     >
-                      Email Address
-                    </label>
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      required
-                      autoFocus
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-4 py-3 rounded-lg border border-white/10 bg-black/40 text-white/90 placeholder-white/40 transition focus:outline-none focus:border-white/25"
-                      placeholder="Enter your email"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="password"
-                      className="block font-geist-mono text-sm uppercase text-white/70 mb-2"
-                    >
-                      Password
-                    </label>
-                    <input
-                      id="password"
-                      name="password"
-                      type="password"
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      onFocus={() => setShowRequirements(true)}
-                      aria-invalid={password ? !isPasswordValid : undefined}
-                      aria-describedby="password-requirements"
-                      className={`w-full px-4 py-3 rounded-lg border bg-black/40 text-white/90 placeholder-white/40 transition focus:outline-none focus:border-white/25 ${
-                        password && !isPasswordValid ? 'border-white/40' : 'border-white/10'
-                      }`}
-                      placeholder="Enter your password"
-                    />
-
-                    {/* Password Requirements */}
-                    {(showRequirements || password) && (
-                      <div
-                        id="password-requirements"
-                        className="mt-3 rounded-lg border border-white/10 bg-black/40 px-5 py-4"
-                      >
-                        <span className="font-geist-mono text-sm uppercase text-white/70">
-                          Password Requirements
-                        </span>
-                        <div className="mt-3 flex flex-col gap-1">
-                          {requirements.map(({ met, label }) => (
-                            <div
-                              key={label}
-                              className={`flex items-center gap-2 transition-colors ${
-                                met ? 'text-white/90' : 'text-white/40'
-                              }`}
-                            >
-                              <span aria-hidden="true">{met ? '✓' : '○'}</span>
-                              {label}
-                            </div>
-                          ))}
-                        </div>
+                      <span className="font-geist-mono text-sm uppercase text-white/70">
+                        Password Requirements
+                      </span>
+                      <div className="mt-3 flex flex-col gap-1">
+                        {requirements.map(({ met, label }) => (
+                          <div
+                            key={label}
+                            className={`flex items-center gap-2 transition-colors ${
+                              met ? 'text-white/90' : 'text-white/40'
+                            }`}
+                          >
+                            <span aria-hidden="true">{met ? '✓' : '○'}</span>
+                            {label}
+                          </div>
+                        ))}
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
+              </div>
 
-                <div className="flex items-center gap-4 pt-2">
-                  <Button
-                    type="submit"
-                    disabled={!isPasswordValid || !password}
-                  >
-                    Sign Up
-                  </Button>
-                  <Link
-                    href="/login"
-                    className="font-geist-mono text-sm uppercase text-white/70 transition hover:text-white/90"
-                  >
-                    Already registered?
-                  </Link>
-                </div>
-              </form>
-          </div>
-        </Card>
-      </div>
+              <div className="flex items-center gap-4 pt-2">
+                <Button
+                  type="submit"
+                  disabled={!isPasswordValid || !password}
+                >
+                  Sign Up
+                </Button>
+                <Link
+                  href="/login"
+                  className="font-geist-mono text-sm uppercase text-white/70 transition hover:text-white/90"
+                >
+                  Already registered?
+                </Link>
+              </div>
+            </form>
+        </div>
+      </Card>
     </div>
   )
 }

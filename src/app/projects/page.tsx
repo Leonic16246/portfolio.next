@@ -80,58 +80,55 @@ export default function Projects() {
   }
 
   return (
-    <div className="min-h-screen py-8">
+    <div className="flex flex-col items-center gap-8 content-width">
 
-      <div className="flex flex-col items-center gap-8 content-width">
+      {/* Header card */}
+      <Card>
+        <p className="text-5xl md:text-7xl font-semibold text-white/80">My</p>
+        <h1 className="text-5xl md:text-7xl font-semibold text-white/90">Projects</h1>
+      </Card>
 
-        {/* Header card */}
-        <Card>
-          <p className="text-5xl md:text-7xl font-semibold text-white/80">My</p>
-          <h1 className="text-5xl md:text-7xl font-semibold text-white/90">Projects</h1>
-        </Card>
+      {/* Projects grid */}
+      <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {projectsData.project.map((project: ProjectType, i: number) => (
+          <div
+            key={i}
+            className="rounded-lg border border-white/10 bg-neutral-950 overflow-hidden transition hover:border-white/20 duration-200 flex flex-col"
+          >
 
-        {/* Projects grid */}
-        <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {projectsData.project.map((project: ProjectType, i: number) => (
-            <div
-              key={i}
-              className="rounded-lg border border-white/10 bg-neutral-950 overflow-hidden transition hover:border-white/20 duration-200 flex flex-col"
-            >
-
-              {/* Image */}
-              <div className="relative h-96 bg-neutral-900 overflow-hidden">
-                <Image
-                  src={project.imgsrc}
-                  alt={`${project.title} preview`}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  unoptimized={project.imgsrc.endsWith('.svg')}
-                  className="object-cover object-center opacity-90"
-                />
-              </div>
-
-              {/* Content */}
-              <div className="flex flex-col flex-1 px-5 py-5 gap-3">
-                <h3 className="text-3xl font-semibold text-white/90">{project.title}</h3>
-                <p className="text-base md:text-lg text-white/80 flex-1">{project.desc}</p>
-                <div className="flex flex-wrap gap-2 pt-2">
-                  {project.skills.map((tech: string, j: number) => (
-                    <Tag key={j}>{tech}</Tag>
-                  ))}
-                </div>
-                {project.source && (
-                  <div className="pt-3">
-                    <Button href={project.source} external>
-                      Source Code <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
-                    </Button>
-                  </div>
-                )}
-              </div>
+            {/* Image */}
+            <div className="relative h-96 bg-neutral-900 overflow-hidden">
+              <Image
+                src={project.imgsrc}
+                alt={`${project.title} preview`}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                unoptimized={project.imgsrc.endsWith('.svg')}
+                className="object-cover object-center opacity-90"
+              />
             </div>
-          ))}
-        </div>
 
+            {/* Content */}
+            <div className="flex flex-col flex-1 px-5 py-5 gap-3">
+              <h3 className="text-3xl font-semibold text-white/90">{project.title}</h3>
+              <p className="text-base md:text-lg text-white/80 flex-1">{project.desc}</p>
+              <div className="flex flex-wrap gap-2 pt-2">
+                {project.skills.map((tech: string, j: number) => (
+                  <Tag key={j}>{tech}</Tag>
+                ))}
+              </div>
+              {project.source && (
+                <div className="pt-3">
+                  <Button href={project.source} external>
+                    Source Code <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
+
     </div>
   );
 }

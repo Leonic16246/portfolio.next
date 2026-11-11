@@ -32,7 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body className={`${GeistSans.className} bg-black text-white antialiased`}>
         <div className="flex min-h-dvh flex-col">
           <Header />
-          <main className="min-h-dvh">{children}</main>
+          <main className="min-h-dvh py-8">{children}</main>
           <Footer />
         </div>
       </body>

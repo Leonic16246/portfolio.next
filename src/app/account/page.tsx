@@ -156,91 +156,88 @@ export default function Account() {
     }
 
     return (
-        <div className="min-h-screen py-8">
+        <div className="flex flex-col items-center gap-8 content-width"> {/* gap between cards */}
 
-            <div className="flex flex-col items-center gap-8 content-width"> {/* gap between cards */}
+            {/* Header card */}
+            <Card>
+                <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+                    {/* Left: text content */}
+                    <div className="flex flex-col">
+                        <p className="text-5xl md:text-7xl font-light text-white/80">My</p>
+                        <h1 className="text-5xl md:text-7xl font-bold text-white/90">Account</h1>
+                        <h2 className="mt-4 font-geist-mono text-base md:text-lg uppercase text-white/70 break-all">
+                            {user.email}
+                        </h2>
+                        <h3 className="mt-4 text-lg md:text-xl text-white/80">
+                            Manage your account settings and preferences.
+                        </h3>
+                    </div>
 
-                {/* Header card */}
-                <Card>
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-                        {/* Left: text content */}
-                        <div className="flex flex-col">
-                            <p className="text-5xl md:text-7xl font-light text-white/80">My</p>
-                            <h1 className="text-5xl md:text-7xl font-bold text-white/90">Account</h1>
-                            <h2 className="mt-4 font-geist-mono text-base md:text-lg uppercase text-white/70 break-all">
-                                {user.email}
-                            </h2>
-                            <h3 className="mt-4 text-lg md:text-xl text-white/80">
-                                Manage your account settings and preferences.
-                            </h3>
+                    {/* Right: avatar */}
+                    <div className="md:mr-12 shrink-0">
+                        <div className="w-32 h-32 rounded-full border border-white/10 bg-neutral-950 flex items-center justify-center transition hover:border-white/20">
+                            <span className="text-5xl font-bold text-white/90">
+                                {user.email?.charAt(0).toUpperCase()}
+                            </span>
                         </div>
+                    </div>
+                </div>
+            </Card>
 
-                        {/* Right: avatar */}
-                        <div className="md:mr-12 shrink-0">
-                            <div className="w-32 h-32 rounded-full border border-white/10 bg-neutral-950 flex items-center justify-center transition hover:border-white/20">
-                                <span className="text-5xl font-bold text-white/90">
-                                    {user.email?.charAt(0).toUpperCase()}
+            {/* Account details card */}
+            <Card>
+                <h2 className="text-4xl md:text-6xl font-bold text-white/90">Details</h2>
+
+                <div className="mt-8 flex flex-col gap-6">
+                    {/* Email */}
+                    <div className="rounded-lg border border-white/10 bg-neutral-950 px-5 py-5 transition hover:border-white/20">
+                        <span className="font-geist-mono text-sm uppercase text-white/70">
+                            Email Address
+                        </span>
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                            <span className="text-lg md:text-xl text-white/90 break-all">{user.email}</span>
+                            <div className="flex items-center gap-2">
+                                <div className="w-2 h-2 rounded-full bg-white/60" />
+                                <span className="font-geist-mono text-sm uppercase text-white/70">
+                                    Verified
                                 </span>
                             </div>
                         </div>
                     </div>
-                </Card>
 
-                {/* Account details card */}
-                <Card>
-                    <h2 className="text-4xl md:text-6xl font-bold text-white/90">Details</h2>
-
-                    <div className="mt-8 flex flex-col gap-6">
-                        {/* Email */}
-                        <div className="rounded-lg border border-white/10 bg-neutral-950 px-5 py-5 transition hover:border-white/20">
-                            <span className="font-geist-mono text-sm uppercase text-white/70">
-                                Email Address
-                            </span>
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                                <span className="text-lg md:text-xl text-white/90 break-all">{user.email}</span>
-                                <div className="flex items-center gap-2">
-                                    <div className="w-2 h-2 rounded-full bg-white/60" />
-                                    <span className="font-geist-mono text-sm uppercase text-white/70">
-                                        Verified
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* User ID */}
-                        <div className="rounded-lg border border-white/10 bg-neutral-950 px-5 py-5 transition hover:border-white/20">
-                            <span className="font-geist-mono text-sm uppercase text-white/70">
-                                User ID
-                            </span>
-                            <p className="mt-3 font-geist-mono text-base text-white/80 break-all">{user.id}</p>
-                        </div>
+                    {/* User ID */}
+                    <div className="rounded-lg border border-white/10 bg-neutral-950 px-5 py-5 transition hover:border-white/20">
+                        <span className="font-geist-mono text-sm uppercase text-white/70">
+                            User ID
+                        </span>
+                        <p className="mt-3 font-geist-mono text-base text-white/80 break-all">{user.id}</p>
                     </div>
+                </div>
 
-                    {/* Action buttons */}
-                    <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
-                        {/* Log Out comes first so it stays put when Admin Dashboard appears */}
-                        <Button
-                            onClick={handleLogout}
-                            disabled={isLoggingOut}
-                        >
-                            {isLoggingOut ? (
-                                <span className="inline-flex items-center justify-center gap-2">
-                                    <span className="w-4 h-4 border-2 border-white/60 border-t-transparent rounded-full animate-spin" />
-                                    Logging out...
-                                </span>
-                            ) : (
-                                'Log Out'
-                            )}
-                        </Button>
-                        {/* Only a result checked for this user counts, so a previous account's check never shows it */}
-                        {adminCheck?.userId === user.id && adminCheck.isAdmin && (
-                            <Button href="/admin">
-                                Admin Dashboard
-                            </Button>
+                {/* Action buttons */}
+                <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
+                    {/* Log Out comes first so it stays put when Admin Dashboard appears */}
+                    <Button
+                        onClick={handleLogout}
+                        disabled={isLoggingOut}
+                    >
+                        {isLoggingOut ? (
+                            <span className="inline-flex items-center justify-center gap-2">
+                                <span className="w-4 h-4 border-2 border-white/60 border-t-transparent rounded-full animate-spin" />
+                                Logging out...
+                            </span>
+                        ) : (
+                            'Log Out'
                         )}
-                    </div>
-                </Card>
-            </div>
+                    </Button>
+                    {/* Only a result checked for this user counts, so a previous account's check never shows it */}
+                    {adminCheck?.userId === user.id && adminCheck.isAdmin && (
+                        <Button href="/admin">
+                            Admin Dashboard
+                        </Button>
+                    )}
+                </div>
+            </Card>
         </div>
     );
 }

@@ -13,15 +13,13 @@ export default async function NewPostPage() {
   }
 
   return (
-    <>
-      <Card>
-        <h1 className="text-4xl md:text-6xl font-bold text-white/90">
-          New Post
-        </h1>
-      </Card>
-      <Card>
+    <Card>
+      <h1 className="text-4xl md:text-6xl font-bold text-white/90">
+        New Post
+      </h1>
+      <div className="mt-8">
         <PostForm userId={user.id} />
-      </Card>
-    </>
+      </div>
+    </Card>
   )
 }

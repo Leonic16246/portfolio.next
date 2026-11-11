@@ -78,30 +78,27 @@ export default async function BlogPost({ params }: PageProps) {
   const hasSidebar = months.length > 0
 
   return (
-    <div className="min-h-screen py-8">
+    <div className="flex flex-col gap-8 content-width">
+      <PostHeader
+        title={post.title}
+        excerpt={post.excerpt}
+        date={post.created_at}
+        readingMinutes={readingMinutes(post.content)}
+      />
 
-      <div className="flex flex-col gap-8 content-width">
-        <PostHeader
-          title={post.title}
-          excerpt={post.excerpt}
-          date={post.created_at}
-          readingMinutes={readingMinutes(post.content)}
-        />
+      {/* The post, with other posts beside it on wide screens and after it on narrow ones.
+          1069px is where .content-width reaches its full 980px. */}
+      <div className={`grid items-start gap-8 ${hasSidebar ? 'min-[1069px]:grid-cols-[minmax(0,1fr)_14rem]' : ''}`}>
+        <Card>
+          <PostContent content={post.content} />
+        </Card>
 
-        {/* The post, with other posts beside it on wide screens and after it on narrow ones.
-            1069px is where .content-width reaches its full 980px. */}
-        <div className={`grid items-start gap-8 ${hasSidebar ? 'min-[1069px]:grid-cols-[minmax(0,1fr)_14rem]' : ''}`}>
-          <Card>
-            <PostContent content={post.content} />
-          </Card>
-
-          {hasSidebar && (
-            // top-20 clears the sticky site header
-            <aside className="min-[1069px]:sticky min-[1069px]:top-20">
-              <PostTimeline title="More posts" months={months} />
-            </aside>
-          )}
-        </div>
+        {hasSidebar && (
+          // top-20 clears the sticky site header
+          <aside className="min-[1069px]:sticky min-[1069px]:top-20">
+            <PostTimeline title="More posts" months={months} />
+          </aside>
+        )}
       </div>
     </div>
   )

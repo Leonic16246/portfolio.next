@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
 import Card from '@/components/card/card'
-import Button from '@/components/button/button'
 
 export default async function AdminDashboard() {
   const supabase = await createClient()
@@ -31,11 +30,6 @@ export default async function AdminDashboard() {
         <h1 className="text-4xl md:text-6xl font-bold text-white/90">
           Dashboard
         </h1>
-        <div className="mt-8">
-          <Button href="/admin/blog/new">
-            Create New Post
-          </Button>
-        </div>
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
