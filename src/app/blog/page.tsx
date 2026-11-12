@@ -3,7 +3,7 @@ import Card from '@/components/card/card'
 import PostFeature from '@/components/blog/post-feature'
 import PostTile from '@/components/blog/post-tile'
 import PostTimeline from '@/components/blog/post-timeline'
-import { groupPostsByMonth, type PostSummary } from '@/lib/blog'
+import { groupPostsByMonth, toPostSummary, type PostSummaryRow } from '@/lib/blog'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,16 +20,16 @@ export default async function BlogPage() {
 
   const { data, error } = await supabase
     .from('posts')
-    .select('id, title, slug, excerpt, created_at')
+    .select('id, title, slug, excerpt, created_at, thumbnail_path')
     .eq('published', true)
     .order('created_at', { ascending: false })
-    .overrideTypes<PostSummary[], { merge: false }>()
+    .overrideTypes<PostSummaryRow[], { merge: false }>()
 
   if (error) {
     console.error('Error fetching posts:', error)
   }
 
-  const posts = data ?? []
+  const posts = (data ?? []).map(toPostSummary)
   const [lead, ...olderPosts] = posts
 
   return (
@@ -45,16 +45,16 @@ export default async function BlogPage() {
           {/* The newest post as the headline */}
           <PostFeature post={lead} />
 
-          {/* Everything older as a grid of tiles, with a timeline of all posts beside it on wide screens.
+          {/* Everything older as a column of tiles, with a timeline of all posts beside it on wide screens.
               1069px is where .content-width reaches its full 980px. */}
           {olderPosts.length > 0 && (
-            <div className="grid items-start gap-4 min-[1069px]:grid-cols-[14rem_minmax(0,1fr)]">
+            <div className="grid items-start gap-4 min-[1069px]:grid-cols-[18rem_minmax(0,1fr)]">
               {/* Repeats the tiles in compact form, so it is left out where there is no room beside them */}
               <div className="hidden min-[1069px]:block">
                 <PostTimeline title="All posts" months={groupPostsByMonth(posts)} />
               </div>
               <section aria-label="Older posts">
-                <ul className="grid gap-4 md:grid-cols-2 min-[1069px]:grid-cols-3">
+                <ul className="flex flex-col gap-4">
                   {olderPosts.map((post) => (
                     <li key={post.id}>
                       <PostTile post={post} />

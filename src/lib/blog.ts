@@ -1,10 +1,24 @@
-/** What the blog index shows of a post: everything but its content. */
-export type PostSummary = {
+import { postImageUrl } from '@/lib/post-images'
+
+/** A post as the blog index selects it from the database: everything but its content. */
+export type PostSummaryRow = {
   id: string
   title: string
   slug: string
   excerpt: string | null
   created_at: string
+  /** Where the thumbnail is in the post images bucket, if the post has one. */
+  thumbnail_path: string | null
+}
+
+/** What the blog index shows of a post. */
+export type PostSummary = Omit<PostSummaryRow, 'thumbnail_path'> & {
+  /** The address of the thumbnail, if the post has one. */
+  thumbnailUrl: string | null
+}
+
+export function toPostSummary({ thumbnail_path, ...post }: PostSummaryRow): PostSummary {
+  return { ...post, thumbnailUrl: thumbnail_path ? postImageUrl(thumbnail_path) : null }
 }
 
 export type PostMonth = {
@@ -35,12 +49,4 @@ export function groupPostsByMonth(posts: PostSummary[]): PostMonth[] {
     else months.push({ label, posts: [entry] })
   }
   return months
-}
-
-const WORDS_PER_MINUTE = 200
-
-/** Roughly how long a post takes to read, in whole minutes and never less than one. */
-export function readingMinutes(content: string): number {
-  const words = content.trim().split(/\s+/).filter(Boolean).length
-  return Math.max(1, Math.round(words / WORDS_PER_MINUTE))
 }

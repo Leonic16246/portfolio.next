@@ -4,9 +4,12 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import MarkdownEditor from '@/components/admin/blog/markdown-editor'
+import ThumbnailField from '@/components/admin/blog/thumbnail-field'
 import Button from '@/components/button/button'
+import { postImageUrl, removePostImage, uploadPostImage } from '@/lib/post-images'
 
 interface PostFormProps {
+  /** Who is using the form. Becomes the author of a new post. */
   userId: string
   post?: {
     id: string
@@ -15,6 +18,7 @@ interface PostFormProps {
     content: string
     excerpt: string
     published: boolean
+    thumbnail_path: string | null
   }
 }
 
@@ -27,6 +31,10 @@ export default function PostForm({ userId, post }: PostFormProps) {
   const [content, setContent] = useState(post?.content || '')
   const [excerpt, setExcerpt] = useState(post?.excerpt || '')
   const [published, setPublished] = useState(post?.published || false)
+  // The thumbnail the post has saved, until it is removed here
+  const [thumbnailPath, setThumbnailPath] = useState(post?.thumbnail_path ?? null)
+  // A newly picked thumbnail. Only uploaded on save, so cancelling the form leaves nothing behind.
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(false)
 
   const generateSlug = (text: string) => {
@@ -48,6 +56,15 @@ export default function PostForm({ userId, post }: PostFormProps) {
     }
   }
 
+  // Clears out an image no post points at. A failure only leaves a stray file, so it never stops a save.
+  const discardImage = async (path: string) => {
+    try {
+      await removePostImage(supabase, path)
+    } catch (removeError) {
+      console.error('Error removing post image:', removeError)
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
@@ -59,34 +76,58 @@ export default function PostForm({ userId, post }: PostFormProps) {
 
     setLoading(true)
 
+    let uploadedPath: string | null = null
+    if (thumbnailFile) {
+      try {
+        uploadedPath = await uploadPostImage(supabase, thumbnailFile)
+      } catch (uploadError) {
+        alert('Error uploading thumbnail: ' + (uploadError instanceof Error ? uploadError.message : String(uploadError)))
+        setLoading(false)
+        return
+      }
+    }
+
     const postData = {
       title,
       slug,
       content,
       excerpt,
       published,
-      author_id: userId,
+      thumbnail_path: uploadedPath ?? thumbnailPath,
     }
 
-    let error
+    let error: { message: string } | null
 
     if (post) {
+      // Asking for the row back shows whether anything was updated: a post the database's access
+      // rules keep this user from changing is skipped without an error.
       const result = await supabase
         .from('posts')
         .update(postData)
         .eq('id', post.id)
+        .select('id')
       error = result.error
+      if (!error && !result.data?.length) {
+        error = { message: 'The post was not updated. Your account may not have permission to edit it.' }
+      }
     } else {
       const result = await supabase
         .from('posts')
-        .insert([postData])
+        // Only a new post gets an author: an edit leaves the post with whoever wrote it
+        .insert([{ ...postData, author_id: userId }])
       error = result.error
     }
 
     if (error) {
+      if (uploadedPath) await discardImage(uploadedPath)
       alert('Error saving post: ' + error.message)
       setLoading(false)
       return
+    }
+
+    // The post no longer points at the thumbnail it had before this save
+    if (post?.thumbnail_path && post.thumbnail_path !== postData.thumbnail_path) {
+      await discardImage(post.thumbnail_path)
     }
 
     router.push('/admin/blog')
@@ -143,6 +184,15 @@ export default function PostForm({ userId, post }: PostFormProps) {
             placeholder="A brief summary of your post"
           />
         </div>
+
+        <ThumbnailField
+          savedUrl={thumbnailPath ? postImageUrl(thumbnailPath) : null}
+          onPick={setThumbnailFile}
+          onRemove={() => {
+            setThumbnailFile(null)
+            setThumbnailPath(null)
+          }}
+        />
 
         <div>
           <div className="flex items-center justify-between gap-4">
