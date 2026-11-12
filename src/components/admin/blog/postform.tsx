@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
-import PostContent from '@/components/blog/post-content'
+import MarkdownEditor from '@/components/admin/blog/markdown-editor'
 import Button from '@/components/button/button'
 
 interface PostFormProps {
@@ -50,6 +50,13 @@ export default function PostForm({ userId, post }: PostFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    // The editor is not a form control, so the browser cannot check it the way it does the other required fields.
+    if (!content.trim()) {
+      alert('Content is required')
+      return
+    }
+
     setLoading(true)
 
     const postData = {
@@ -139,32 +146,20 @@ export default function PostForm({ userId, post }: PostFormProps) {
 
         <div>
           <div className="flex items-center justify-between gap-4">
-            <label htmlFor="content" className="block font-geist-mono text-sm uppercase text-white/70">
+            <span id="content-label" className="block font-geist-mono text-sm uppercase text-white/70">
               Content
-            </label>
+            </span>
             <span className="font-geist-mono text-sm uppercase text-white/40">
               Markdown supported
             </span>
           </div>
-          <div className="mt-2 grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <textarea
-              id="content"
+          <div className="mt-2">
+            <MarkdownEditor
               value={content}
-              onChange={(e) => setContent(e.target.value)}
-              required
-              rows={20}
-              className="block w-full rounded-lg border border-white/10 bg-black/40 px-4 py-3 font-geist-mono text-sm text-white/90 placeholder-white/40 transition focus:border-white/25"
+              onChange={setContent}
+              labelledBy="content-label"
               placeholder="Write your post content here..."
             />
-            <div className="max-h-[32rem] overflow-y-auto rounded-lg border border-white/10 bg-black/40 px-4 py-3">
-              {content ? (
-                <PostContent content={content} />
-              ) : (
-                <p className="font-geist-mono text-sm uppercase text-white/40">
-                  Preview will appear here...
-                </p>
-              )}
-            </div>
           </div>
         </div>
 
