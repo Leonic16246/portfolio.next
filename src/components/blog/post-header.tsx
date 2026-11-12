@@ -24,7 +24,7 @@ export default function PostHeader({ title, excerpt, date, thumbnailUrl }: PostH
           {/* py-3 brings the link up to a 44px touch target; -my-3 keeps it from pushing the layout */}
           <Link
             href="/blog"
-            className="inline-block font-geist-mono text-sm uppercase text-white/60 transition-colors duration-150 hover:text-white/90 rounded focus-visible:outline-2 focus-visible:outline-white/60"
+            className="inline-block py-3 -my-3 font-geist-mono text-sm uppercase text-white/60 transition-colors duration-150 hover:text-white/90 rounded focus-visible:outline-2 focus-visible:outline-white/60"
           >
             ← Blog
           </Link>
@@ -32,7 +32,7 @@ export default function PostHeader({ title, excerpt, date, thumbnailUrl }: PostH
             {title}
           </h1>
           {excerpt && (
-            <p className="mt-4 border-white/25  text-base md:text-lg text-white/70">
+            <p className="mt-4 text-base md:text-lg text-white/70">
               {excerpt}
             </p>
           )}

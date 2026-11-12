@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { POST_IMAGE_MAX_BYTES, postImageProblem, postImageUrl, removePostImage, uploadPostImage } from './post-images'
+import { POST_IMAGE_MAX_BYTES, discardPostImage, postImageProblem, postImageUrl, removePostImage, uploadPostImage } from './post-images'
 
 /** A client whose storage calls are recorded and answer with the given errors. */
-function fakeClient({ uploadError = null, removeError = null }: { uploadError?: Error | null; removeError?: Error | null } = {}) {
+function fakeClient({ uploadError = null, removeError = null, removed = 1 }: { uploadError?: Error | null; removeError?: Error | null; removed?: number } = {}) {
   const upload = vi.fn().mockResolvedValue({ data: null, error: uploadError })
-  const remove = vi.fn().mockResolvedValue({ data: null, error: removeError })
+  const remove = vi.fn().mockResolvedValue({ data: removeError ? null : Array(removed).fill({ name: 'abc.png' }), error: removeError })
   const from = vi.fn(() => ({ upload, remove }))
   return { client: { storage: { from } } as unknown as SupabaseClient, from, upload, remove }
 }
@@ -37,6 +37,9 @@ describe('postImageProblem', () => {
     expect(postImageProblem({ type: 'image/svg+xml', size: 1000 })).toMatch(/JPEG, PNG, WebP or AVIF/)
     expect(postImageProblem({ type: 'application/pdf', size: 1000 })).toMatch(/JPEG, PNG, WebP or AVIF/)
     expect(postImageProblem({ type: '', size: 1000 })).toMatch(/JPEG, PNG, WebP or AVIF/)
+    // Names every object inherits are not image types either
+    expect(postImageProblem({ type: 'constructor', size: 1000 })).toMatch(/JPEG, PNG, WebP or AVIF/)
+    expect(postImageProblem({ type: 'toString', size: 1000 })).toMatch(/JPEG, PNG, WebP or AVIF/)
   })
 
   it('rejects an image over the size limit, but not one right at it', () => {
@@ -81,5 +84,27 @@ describe('removePostImage', () => {
   it('throws when the removal fails', async () => {
     const { client } = fakeClient({ removeError: new Error('not allowed') })
     await expect(removePostImage(client, 'abc.png')).rejects.toThrow('not allowed')
+  })
+
+  it('throws when nothing was removed, which is how storage reports a blocked or missing file', async () => {
+    const { client } = fakeClient({ removed: 0 })
+    await expect(removePostImage(client, 'abc.png')).rejects.toThrow('No image was removed for abc.png')
+  })
+})
+
+describe('discardPostImage', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('removes the image', async () => {
+    const { client, remove } = fakeClient()
+    await discardPostImage(client, 'abc.png')
+    expect(remove).toHaveBeenCalledWith(['abc.png'])
+  })
+
+  it('logs a failure instead of throwing', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { client } = fakeClient({ removed: 0 })
+    await expect(discardPostImage(client, 'abc.png')).resolves.toBeUndefined()
+    expect(console.error).toHaveBeenCalled()
   })
 })

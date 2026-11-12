@@ -23,17 +23,9 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen">
-
+    <div className="content-width flex flex-col gap-8">
       <AdminNav email={user.email} />
-
-      {/* Main content - pages compose Cards straight into this column.
-          A div, not <main>: the root layout already wraps every page in <main>. */}
-      <div className="py-8">
-        <div className="content-width flex flex-col gap-8">
-          {children}
-        </div>
-      </div>
+      {children}
     </div>
   )
 }

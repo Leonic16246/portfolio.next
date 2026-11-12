@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import MarkdownEditor from '@/components/admin/blog/markdown-editor'
 import ThumbnailField from '@/components/admin/blog/thumbnail-field'
 import Button from '@/components/button/button'
-import { postImageUrl, removePostImage, uploadPostImage } from '@/lib/post-images'
+import { discardPostImage, postImageUrl, uploadPostImage } from '@/lib/post-images'
 
 interface PostFormProps {
   /** Who is using the form. Becomes the author of a new post. */
@@ -53,15 +53,6 @@ export default function PostForm({ userId, post }: PostFormProps) {
     setTitle(newTitle)
     if (!post) {
       setSlug(generateSlug(newTitle))
-    }
-  }
-
-  // Clears out an image no post points at. A failure only leaves a stray file, so it never stops a save.
-  const discardImage = async (path: string) => {
-    try {
-      await removePostImage(supabase, path)
-    } catch (removeError) {
-      console.error('Error removing post image:', removeError)
     }
   }
 
@@ -119,7 +110,7 @@ export default function PostForm({ userId, post }: PostFormProps) {
     }
 
     if (error) {
-      if (uploadedPath) await discardImage(uploadedPath)
+      if (uploadedPath) await discardPostImage(supabase, uploadedPath)
       alert('Error saving post: ' + error.message)
       setLoading(false)
       return
@@ -127,7 +118,7 @@ export default function PostForm({ userId, post }: PostFormProps) {
 
     // The post no longer points at the thumbnail it had before this save
     if (post?.thumbnail_path && post.thumbnail_path !== postData.thumbnail_path) {
-      await discardImage(post.thumbnail_path)
+      await discardPostImage(supabase, post.thumbnail_path)
     }
 
     router.push('/admin/blog')
@@ -187,11 +178,9 @@ export default function PostForm({ userId, post }: PostFormProps) {
 
         <ThumbnailField
           savedUrl={thumbnailPath ? postImageUrl(thumbnailPath) : null}
+          file={thumbnailFile}
           onPick={setThumbnailFile}
-          onRemove={() => {
-            setThumbnailFile(null)
-            setThumbnailPath(null)
-          }}
+          onRemove={() => setThumbnailPath(null)}
         />
 
         <div>

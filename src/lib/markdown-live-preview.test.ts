@@ -41,6 +41,11 @@ describe('buildLivePreview', () => {
     expect(shown('A [link](https://example.com "title") here')).toBe('A link here')
   })
 
+  it('leaves a link whose URL part runs onto another line fully as source', () => {
+    const doc = 'A [link](https://example.com\n"title") here'
+    expect(shown(doc)).toBe(doc)
+  })
+
   it('hides the mark of a quote', () => {
     expect(shown('> quoted')).toBe('quoted')
   })

@@ -13,7 +13,11 @@ export function safeReturnTo(value: unknown): string {
   try {
     const url = new URL(value, PLACEHOLDER_ORIGIN)
     if (url.origin !== PLACEHOLDER_ORIGIN) return '/'
-    return `${url.pathname}${url.search}${url.hash}`
+    const path = `${url.pathname}${url.search}${url.hash}`
+    // Resolving can itself produce a path that leaves the site: /.//evil.example stays on this
+    // origin but comes out as //evil.example. So the result has to pass the same test as the input.
+    if (new URL(path, PLACEHOLDER_ORIGIN).origin !== PLACEHOLDER_ORIGIN) return '/'
+    return path
   } catch {
     return '/'
   }

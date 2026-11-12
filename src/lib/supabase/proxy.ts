@@ -1,8 +1,35 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isAdmin } from '@/lib/auth/is-admin'
-import { RETURN_TO_PARAM } from '@/lib/auth/return-to'
+import { RETURN_TO_PARAM, safeReturnTo } from '@/lib/auth/return-to'
 import { toSessionCookie } from '@/lib/supabase/session-cookie'
+
+// Pages that only make sense logged out
+const AUTH_PAGES = ['/login', '/signup']
+
+// Whole path segments only, so e.g. /admin-guide isn't treated as part of /admin
+const isUnder = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`)
+
+/**
+ * Sends someone who is logged in but on an auth page where login would have: the page the URL
+ * says they were after, or home when it names none or names an auth page, which would loop.
+ */
+function redirectFromAuthPage(request: NextRequest): NextResponse {
+  const home = new URL('/', request.nextUrl)
+
+  // A form post from a stale auth page. 303 turns it into a plain page load; the default 307
+  // would have the browser send the post again to wherever it is redirected.
+  if (request.method !== 'GET' && request.method !== 'HEAD') return NextResponse.redirect(home, 303)
+
+  const target = new URL(safeReturnTo(request.nextUrl.searchParams.get(RETURN_TO_PARAM)), request.nextUrl)
+  try {
+    // Decoded, so an escaped spelling such as /%6Cogin is recognised for the auth page it is
+    const pathname = decodeURIComponent(target.pathname)
+    return NextResponse.redirect(AUTH_PAGES.some((page) => isUnder(pathname, page)) ? home : target)
+  } catch {
+    return NextResponse.redirect(home)
+  }
+}
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -52,23 +79,17 @@ export async function updateSession(request: NextRequest) {
     return response
   }
 
-  // Whole path segments only, so e.g. /admin-guide isn't treated as part of /admin
-  const isUnder = (path: string) =>
-    request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`)
+  const { pathname } = request.nextUrl
 
-  // Check if user is trying to access auth pages
-  const isAuthPage = isUnder('/login') || isUnder('/signup')
+  const isAuthPage = AUTH_PAGES.some((page) => isUnder(pathname, page))
 
   // /admin is handled separately below (a 404 rather than a redirect)
-  const isLoggedInPage = isUnder('/private') || isUnder('/account')
+  const isLoggedInPage = isUnder(pathname, '/private') || isUnder(pathname, '/account')
 
-  const isAdminPage = isUnder('/admin')
+  const isAdminPage = isUnder(pathname, '/admin')
 
   if (user && isAuthPage) {
-    // User is logged in but trying to access auth pages - redirect to home
-    const url = request.nextUrl.clone()
-    url.pathname = '/'
-    return withSession(NextResponse.redirect(url))
+    return withSession(redirectFromAuthPage(request))
   }
 
   // Anyone who isn't an admin gets a 404 for /admin, so the admin area isn't advertised. This has

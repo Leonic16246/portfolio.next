@@ -1,25 +1,57 @@
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import ThumbnailField from './thumbnail-field'
 import { POST_IMAGE_MAX_BYTES } from '@/lib/post-images'
 
 const image = (type = 'image/png', size = 4) => new File([new Uint8Array(size)], 'photo.png', { type })
 
+/** The field as the form uses it: the form holds the picked file and hands it back down. */
+function Field({ savedUrl, onPick, onRemove }: { savedUrl: string | null; onPick: (file: File | null) => void; onRemove: () => void }) {
+  const [saved, setSaved] = useState(savedUrl)
+  const [file, setFile] = useState<File | null>(null)
+  return (
+    <>
+      <ThumbnailField
+        savedUrl={saved}
+        file={file}
+        onPick={(picked) => {
+          setFile(picked)
+          onPick(picked)
+        }}
+        onRemove={() => {
+          setSaved(null)
+          onRemove()
+        }}
+      />
+      <button onClick={() => setFile(null)}>Reset from outside</button>
+    </>
+  )
+}
+
 function setup(savedUrl: string | null = null) {
   const onPick = vi.fn()
   const onRemove = vi.fn()
   // applyAccept is off so a file of the wrong type reaches the field, as it does when dragged onto it
   const user = userEvent.setup({ applyAccept: false })
-  render(<ThumbnailField savedUrl={savedUrl} onPick={onPick} onRemove={onRemove} />)
+  render(<Field savedUrl={savedUrl} onPick={onPick} onRemove={onRemove} />)
   return { user, onPick, onRemove, input: screen.getByLabelText<HTMLInputElement>('Thumbnail') }
 }
+
+beforeEach(() => {
+  let count = 0
+  vi.spyOn(URL, 'createObjectURL').mockImplementation(() => `blob:preview-${++count}`)
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+})
+
+afterEach(() => vi.restoreAllMocks())
 
 describe('ThumbnailField', () => {
   it('shows no preview or remove button for a post without a thumbnail', () => {
     setup()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Remove thumbnail|Undo pick/ })).not.toBeInTheDocument()
   })
 
   it('shows the thumbnail the post already has', () => {
@@ -34,7 +66,7 @@ describe('ThumbnailField', () => {
     await user.upload(input, file)
 
     expect(onPick).toHaveBeenCalledExactlyOnceWith(file)
-    expect((await screen.findByRole('img')).getAttribute('src')).toMatch(/^data:image\/png;base64,/)
+    expect(await screen.findByRole('img')).toHaveAttribute('src', 'blob:preview-1')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
@@ -65,15 +97,45 @@ describe('ThumbnailField', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('removes a picked image', async () => {
-    const { user, onRemove, input } = setup()
+  it('takes back a pick, bringing the saved thumbnail back, before removing the saved one', async () => {
+    const { user, onPick, onRemove, input } = setup('https://example.com/saved.png')
+    await user.upload(input, image())
+    await waitFor(() => expect(screen.getByRole('img')).toHaveAttribute('src', 'blob:preview-1'))
+
+    await user.click(screen.getByRole('button', { name: 'Undo pick' }))
+
+    expect(onPick).toHaveBeenLastCalledWith(null)
+    expect(onRemove).not.toHaveBeenCalled()
+    expect(input.value).toBe('')
+    expect(screen.getByRole('img')).toHaveAttribute('src', 'https://example.com/saved.png')
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview-1')
+
+    await user.click(screen.getByRole('button', { name: 'Remove thumbnail' }))
+    expect(onRemove).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
+
+  it('takes back a pick on a post with no saved thumbnail', async () => {
+    const { user, onPick, onRemove, input } = setup()
     await user.upload(input, image())
     await screen.findByRole('img')
 
-    await user.click(screen.getByRole('button', { name: 'Remove' }))
+    await user.click(screen.getByRole('button', { name: 'Undo pick' }))
 
-    expect(onRemove).toHaveBeenCalledOnce()
+    expect(onPick).toHaveBeenLastCalledWith(null)
+    expect(onRemove).not.toHaveBeenCalled()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(input.value).toBe('')
+  })
+
+  it('follows the form when it drops the pick itself', async () => {
+    const { user, input } = setup('https://example.com/saved.png')
+    await user.upload(input, image())
+    await waitFor(() => expect(screen.getByRole('img')).toHaveAttribute('src', 'blob:preview-1'))
+
+    await user.click(screen.getByRole('button', { name: 'Reset from outside' }))
+
+    expect(screen.getByRole('img')).toHaveAttribute('src', 'https://example.com/saved.png')
     expect(input.value).toBe('')
   })
 })

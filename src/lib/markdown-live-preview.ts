@@ -51,8 +51,9 @@ export function buildLivePreview(
   const decorations: Range<Decoration>[] = []
 
   // A plugin may not replace a line break, so anything spanning lines is left as source.
+  const fitsOnLine = (from: number, to: number) => doc.lineAt(from).to >= to
   const replace = (from: number, to: number, decoration: Decoration) => {
-    if (from < to && doc.lineAt(from).to >= to) decorations.push(decoration.range(from, to))
+    if (from < to && fitsOnLine(from, to)) decorations.push(decoration.range(from, to))
   }
   // Hides a mark along with the space that separates it from the text it applies to.
   const hideWithSpace = (from: number, to: number) => {
@@ -118,6 +119,9 @@ export function buildLivePreview(
             // [text](url): hide the opening bracket, and everything from the closing one on.
             const marks = node.node.getChildren('LinkMark')
             if (marks.length < 2 || isRevealed(node.from, node.to)) break
+            // Both or neither: a tail that runs over a line break cannot be hidden, and a link
+            // with only its opening bracket gone reads as broken markdown.
+            if (!fitsOnLine(marks[1].from, node.to)) break
             replace(marks[0].from, marks[0].to, hidden)
             replace(marks[1].from, node.to, hidden)
             break

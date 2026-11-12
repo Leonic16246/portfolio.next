@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => {
   const update = vi.fn((_: Record<string, unknown>) => ({ eq }))
   const insert = vi.fn(async (_: Record<string, unknown>[]) => dbResult)
   const upload = vi.fn(async (_path: string, _file: File, _options: object) => ({ data: null, error: null }))
-  const remove = vi.fn(async (_: string[]) => ({ data: null, error: null }))
+  const remove = vi.fn(async (paths: string[]) => ({ data: paths.map((name) => ({ name })), error: null }))
   const push = vi.fn()
   return { dbResult, eq, update, insert, upload, remove, push }
 })
@@ -80,11 +80,25 @@ describe('PostForm thumbnails', () => {
     expect(mocks.remove).toHaveBeenCalledExactlyOnceWith(['old.png'])
   })
 
+  it('keeps the saved thumbnail when a replacement was picked and then taken back', async () => {
+    const user = userEvent.setup()
+    render(<PostForm userId="user-1" post={post} />)
+
+    await user.upload(screen.getByLabelText('Thumbnail'), image())
+    await user.click(screen.getByRole('button', { name: 'Undo pick' }))
+    await save(user)
+
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/admin/blog'))
+    expect(mocks.update).toHaveBeenCalledWith(expect.objectContaining({ thumbnail_path: 'old.png' }))
+    expect(mocks.upload).not.toHaveBeenCalled()
+    expect(mocks.remove).not.toHaveBeenCalled()
+  })
+
   it('saves no thumbnail once it was removed, and deletes the old image', async () => {
     const user = userEvent.setup()
     render(<PostForm userId="user-1" post={post} />)
 
-    await user.click(screen.getByRole('button', { name: 'Remove' }))
+    await user.click(screen.getByRole('button', { name: 'Remove thumbnail' }))
     await save(user)
 
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/admin/blog'))

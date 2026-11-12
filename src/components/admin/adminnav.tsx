@@ -10,7 +10,7 @@ const linkClass = 'font-geist-mono text-sm uppercase text-white/80 hover:text-wh
 
 export default function AdminNav({ email }: { email?: string }) {
   return (
-    <nav className="content-width flex flex-wrap items-center justify-between py-4">
+    <nav className="flex flex-wrap items-center justify-between">
       <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
         {adminLinks.map(({ href, label }) => (
           <Link key={href} href={href} className={linkClass}>

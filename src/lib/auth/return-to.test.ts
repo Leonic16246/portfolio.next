@@ -22,4 +22,15 @@ describe('safeReturnTo', () => {
     expect(safeReturnTo('account')).toBe('/')
     expect(safeReturnTo('javascript:alert(1)')).toBe('/')
   })
+
+  it('falls back to home for a path that only leaves the site once its dot segments are resolved', () => {
+    for (const value of ['/.//evil.example', '/%2e//evil.example', '/a/..//evil.example', '/./\\evil.example', '/..//evil.example/x?y#z']) {
+      expect(safeReturnTo(value)).toBe('/')
+    }
+  })
+
+  it('still resolves dot segments that stay on the site', () => {
+    expect(safeReturnTo('/a/../account')).toBe('/account')
+    expect(safeReturnTo('/./account?tab=1')).toBe('/account?tab=1')
+  })
 })

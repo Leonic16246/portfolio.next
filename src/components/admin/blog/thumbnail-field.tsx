@@ -1,56 +1,65 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import Button from '@/components/button/button'
 import { POST_IMAGE_TYPES, postImageProblem } from '@/lib/post-images'
 
 interface ThumbnailFieldProps {
   /** The address of the thumbnail the post already has, if any. */
   savedUrl: string | null
-  /** Called with an image that was picked and passed the checks. */
-  onPick: (file: File) => void
-  /** Called when the thumbnail was taken off the post, whether it was saved or just picked. */
+  /** The image picked to replace it, if any. Owned by the form, which uploads it on save. */
+  file: File | null
+  /** Called with an image that was picked and passed the checks, or null when the pick was taken back. */
+  onPick: (file: File | null) => void
+  /** Called when the thumbnail the post already has was taken off it. */
   onRemove: () => void
 }
 
 /** Picks the thumbnail of a post, with a preview. The image itself is left for the form to upload. */
-export default function ThumbnailField({ savedUrl, onPick, onRemove }: ThumbnailFieldProps) {
+export default function ThumbnailField({ savedUrl, file, onPick, onRemove }: ThumbnailFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
-  // The latest pick, so a slow read of an earlier one cannot replace its preview
-  const pickedRef = useRef<File | null>(null)
-  const [pickedUrl, setPickedUrl] = useState<string | null>(null)
+  const [fileUrl, setFileUrl] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
 
-  const previewUrl = pickedUrl ?? savedUrl
+  // A local address for the picked file, for as long as it is the pick. A layout effect, so the
+  // preview is in place before the browser paints and the box never shows empty in between.
+  useLayoutEffect(() => {
+    if (!file) {
+      // However the pick went away, the input should stop showing its name
+      if (inputRef.current) inputRef.current.value = ''
+      return
+    }
+    const url = URL.createObjectURL(file)
+    setFileUrl(url)
+    return () => {
+      URL.revokeObjectURL(url)
+      setFileUrl(null)
+    }
+  }, [file])
+
+  // A pick always stands in for the saved thumbnail, even in the moment before its preview is ready
+  const previewUrl = file ? fileUrl : savedUrl
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const picked = e.target.files?.[0]
+    if (!picked) return
 
-    const fileProblem = postImageProblem(file)
-    setProblem(fileProblem)
-    if (fileProblem) {
+    const pickedProblem = postImageProblem(picked)
+    setProblem(pickedProblem)
+    if (pickedProblem) {
       // Keep whatever was there before, rather than showing the name of a file that will not be used
       e.target.value = ''
       return
     }
 
-    pickedRef.current = file
-    onPick(file)
-
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (pickedRef.current === file && typeof reader.result === 'string') setPickedUrl(reader.result)
-    }
-    reader.readAsDataURL(file)
+    onPick(picked)
   }
 
+  // Acts on whichever image is showing; the button says which that is
   function handleRemove() {
-    pickedRef.current = null
-    setPickedUrl(null)
     setProblem(null)
-    if (inputRef.current) inputRef.current.value = ''
-    onRemove()
+    if (file) onPick(null)
+    else onRemove()
   }
 
   return (
@@ -77,7 +86,7 @@ export default function ThumbnailField({ savedUrl, onPick, onRemove }: Thumbnail
           aria-describedby={problem ? 'thumbnail-help thumbnail-problem' : 'thumbnail-help'}
           className="min-w-0 max-w-full text-sm text-white/70 file:mr-4 file:cursor-pointer file:rounded-lg file:border-2 file:border-solid file:border-white/10 file:bg-transparent file:px-5 file:py-2.5 file:text-base file:text-white/90 file:transition hover:file:border-white/20"
         />
-        {previewUrl && <Button onClick={handleRemove}>Remove</Button>}
+        {(file || savedUrl) && <Button onClick={handleRemove}>{file ? 'Undo pick' : 'Remove thumbnail'}</Button>}
       </div>
 
       <p id="thumbnail-help" className="mt-2 text-white/50">

@@ -24,7 +24,7 @@ export function postImageUrl(path: string): string {
 
 /** Why a file cannot be used as a post image, or null when it can. The bucket enforces the same limits. */
 export function postImageProblem(file: { type: string; size: number }): string | null {
-  if (!(file.type in EXTENSIONS)) return 'Use a JPEG, PNG, WebP or AVIF image'
+  if (!Object.hasOwn(EXTENSIONS, file.type)) return 'Use a JPEG, PNG, WebP or AVIF image'
   if (file.size > POST_IMAGE_MAX_BYTES) return 'Use an image of 5 MB or less'
   return null
 }
@@ -45,6 +45,21 @@ export async function uploadPostImage(supabase: SupabaseClient, file: File): Pro
 }
 
 export async function removePostImage(supabase: SupabaseClient, path: string): Promise<void> {
-  const { error } = await supabase.storage.from(POST_IMAGES_BUCKET).remove([path])
+  const { data, error } = await supabase.storage.from(POST_IMAGES_BUCKET).remove([path])
   if (error) throw error
+  // Storage reports a removal its access rules blocked, or of a file that is not there, as a
+  // success that removed nothing
+  if (!data?.length) throw new Error(`No image was removed for ${path}`)
+}
+
+/**
+ * Clears out an image no post points at any more. Never throws: a failure only leaves a stray
+ * file behind, which must not undo or block whatever the image was being cleared out for.
+ */
+export async function discardPostImage(supabase: SupabaseClient, path: string): Promise<void> {
+  try {
+    await removePostImage(supabase, path)
+  } catch (error) {
+    console.error('Error removing post image:', error)
+  }
 }
