@@ -37,13 +37,3 @@ export const getPublishedPost = cache(async (slug: string): Promise<PublishedPos
   const doc = docs[0] as unknown as PostDoc | undefined
   return doc ? toPublishedPost(doc) : null
 })
-
-/** How many posts there are, for the admin dashboard. Counts drafts too, so it is for admins only. */
-export async function getPostCounts(): Promise<{ total: number; published: number; drafts: number }> {
-  const payload = await getPayloadClient()
-  const [total, published] = await Promise.all([
-    payload.count({ collection: 'posts', overrideAccess: true }),
-    payload.count({ collection: 'posts', where: { published: { equals: true } }, overrideAccess: true }),
-  ])
-  return { total: total.totalDocs, published: published.totalDocs, drafts: total.totalDocs - published.totalDocs }
-}

@@ -6,7 +6,7 @@ const contentEditorProps = { minHeight: 480 } as NonNullable<CodeField['admin']>
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'published', 'createdAt'] },
+  admin: { useAsTitle: 'title', defaultColumns: ['thumbnail', 'title', 'published', 'createdAt'] },
   access: {
     // The public sees published posts only; signed-in admins see drafts too
     read: ({ req }) => (req.user ? true : { published: { equals: true } }),

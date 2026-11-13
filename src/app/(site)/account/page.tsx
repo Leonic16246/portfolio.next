@@ -6,21 +6,15 @@ import { createClient } from '@/lib/supabase/client';
 import { User, isAuthApiError, isAuthSessionMissingError } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import Button from '@/components/button/button'
-import { isAdmin } from '@/lib/auth/is-admin'
 
 // getUser error codes meaning the account or session itself is no longer valid
 const invalidSessionCodes = new Set(['user_not_found', 'session_not_found', 'user_banned', 'bad_jwt']);
-
-// Waits before each retry of a failed admin check; once they run out the failure is logged
-const ADMIN_CHECK_RETRY_DELAYS_MS = [1000, 4000];
 
 export default function Account() {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [loadFailed, setLoadFailed] = useState(false);
-    // Tagged with the user it was checked for, so a stale result never applies to a different account
-    const [adminCheck, setAdminCheck] = useState<{ userId: string; isAdmin: boolean } | null>(null);
     const router = useRouter();
 
     useEffect(() => {
@@ -73,38 +67,6 @@ export default function Account() {
             subscription?.unsubscribe();
         };
     }, [router]);
-
-    // Re-checked whenever the signed-in user changes. Kept out of the auth listener,
-    // since awaiting Supabase calls inside onAuthStateChange can deadlock.
-    const userId = user?.id;
-    useEffect(() => {
-        if (!userId) return;
-        const supabase = createClient();
-        let cancelled = false;
-        let retryTimer: ReturnType<typeof setTimeout> | undefined;
-
-        // A failed check stores nothing, so it is never mistaken for "not an admin"; it is retried instead
-        const check = async (attempt: number) => {
-            try {
-                const result = await isAdmin(supabase);
-                if (!cancelled) setAdminCheck({ userId, isAdmin: result });
-            } catch (error) {
-                if (cancelled) return;
-                const delay = ADMIN_CHECK_RETRY_DELAYS_MS[attempt];
-                if (delay === undefined) {
-                    console.error('Admin check failed:', error);
-                    return;
-                }
-                retryTimer = setTimeout(() => check(attempt + 1), delay);
-            }
-        };
-        check(0);
-
-        return () => {
-            cancelled = true;
-            clearTimeout(retryTimer);
-        };
-    }, [userId]);
 
     const handleLogout = async () => {
         setIsLoggingOut(true);
@@ -217,7 +179,6 @@ export default function Account() {
 
                 {/* Action buttons */}
                 <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
-                    {/* Log Out comes first so it stays put when Admin Dashboard appears */}
                     <Button
                         onClick={handleLogout}
                         disabled={isLoggingOut}
@@ -231,12 +192,6 @@ export default function Account() {
                             'Log Out'
                         )}
                     </Button>
-                    {/* Only a result checked for this user counts, so a previous account's check never shows it */}
-                    {adminCheck?.userId === user.id && adminCheck.isAdmin && (
-                        <Button href="/admin">
-                            Admin Dashboard
-                        </Button>
-                    )}
                 </div>
             </Card>
         </div>

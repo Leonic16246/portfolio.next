@@ -31,8 +31,8 @@ const s3 = process.env.S3_BUCKET
   : []
 
 export default buildConfig({
-  // The admin sits at /cms because /admin is the site's own
-  routes: { admin: '/cms', api: '/payload-api' },
+  // The admin is at Payload's default, /admin. The API is under /payload-api so it stays clear of the site's /api routes
+  routes: { api: '/payload-api' },
   admin: {
     user: Users.slug,
     components: {
