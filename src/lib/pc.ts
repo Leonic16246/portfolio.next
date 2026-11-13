@@ -1,56 +1,52 @@
-export type PCItem = {
-  pcId: number
-  name: string
-  cpu: string
-  gpu: string
-  note: string
-}
+import { getPayloadClient } from '@/lib/payload/client'
+import { PC_SEARCH_FIELDS, parsePCId, toPCItem, type PCDoc, type PCItem } from '@/lib/payload/pc-docs'
 
-function pcUrl(path = ''): URL {
-  return new URL(`${process.env.DOTNET_API_URL}/api/pc${path}`)
-}
+export type { PCItem }
 
-function describeError(error: unknown): string {
-  if (!(error instanceof Error)) return String(error)
-  const cause = error.cause as { code?: string; errors?: { code?: string }[] } | undefined
-  const code = cause?.code ?? cause?.errors?.find((e) => e?.code)?.code
-  return code ? `${error.message} (${code})` : error.message
-}
-
+/**
+ * Every build, or those with the search text in their name, CPU, GPU or note. Null when the data
+ * could not be loaded, which the page shows as unavailable rather than as no builds.
+ */
 export async function getPCList(search?: string): Promise<PCItem[] | null> {
   const target = search ? `list (search: ${search})` : 'list'
   try {
-    const url = pcUrl()
-    if (search) url.searchParams.set('search', search)
-
-    const res = await fetch(url.toString(), {
-      next: { revalidate: search ? 0 : 30 }
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'pc',
+      where: search ? { or: PC_SEARCH_FIELDS.map((field) => ({ [field]: { contains: search } })) } : undefined,
+      sort: 'pcId',
+      depth: 0,
+      pagination: false,
+      overrideAccess: false,
     })
-    if (!res.ok) {
-      console.error(`[pc] ${target}: API responded ${res.status} ${res.statusText}`)
-      return null
-    }
-    return await res.json()
+    // Payload's types are not generated for this project, so the docs are narrowed by hand
+    return (docs as unknown as PCDoc[]).flatMap((doc) => toPCItem(doc) ?? [])
   } catch (error) {
-    console.error(`[pc] ${target}: ${describeError(error)}`)
+    console.error(`[pc] ${target}:`, error)
     return null
   }
 }
 
+/** One build, or null when there is none with that number or it could not be loaded. */
 export async function getPCItem(id: string): Promise<PCItem | null> {
+  // A number that is not one is a normal outcome, as is one with no build, so neither is logged
+  const pcId = parsePCId(id)
+  if (pcId === null) return null
+
   try {
-    const res = await fetch(pcUrl(`/${id}`).toString(), {
-      next: { revalidate: 60 }
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'pc',
+      where: { pcId: { equals: pcId } },
+      limit: 1,
+      depth: 0,
+      pagination: false,
+      overrideAccess: false,
     })
-    // A missing item is a normal outcome, not a failure worth logging.
-    if (res.status === 404) return null
-    if (!res.ok) {
-      console.error(`[pc] item ${id}: API responded ${res.status} ${res.statusText}`)
-      return null
-    }
-    return await res.json()
+    const doc = docs[0] as unknown as PCDoc | undefined
+    return doc ? toPCItem(doc) : null
   } catch (error) {
-    console.error(`[pc] item ${id}: ${describeError(error)}`)
+    console.error(`[pc] item ${id}:`, error)
     return null
   }
 }

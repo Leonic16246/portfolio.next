@@ -7,6 +7,7 @@ import { s3Storage } from '@payloadcms/storage-s3'
 import { Users } from '@/payload/collections/users'
 import { Media } from '@/payload/collections/media'
 import { Posts } from '@/payload/collections/posts'
+import { PC } from '@/payload/collections/pc'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -46,7 +47,7 @@ export default buildConfig({
       icons: [{ rel: 'icon', url: '/images/CherryTreeGlyph.png' }],
     },
   },
-  collections: [Users, Media, Posts],
+  collections: [Users, Media, Posts, PC],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? '',
   db: postgresAdapter({
