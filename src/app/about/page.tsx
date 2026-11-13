@@ -12,8 +12,9 @@ export default function About() {
 
       {/* Hero card */}
       <Card>
-        <p className="text-5xl md:text-7xl font-semibold text-white/80">About</p>
-        <h1 className="text-5xl md:text-7xl font-semibold text-white/90">Me</h1>
+        <h1 className="text-5xl md:text-7xl font-semibold text-white/90">
+          About Me
+        </h1>
         <p className="mt-4 font-geist-mono text-base md:text-lg uppercase text-white/70">
           Software Engineering
         </p>

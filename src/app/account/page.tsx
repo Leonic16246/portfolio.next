@@ -163,8 +163,9 @@ export default function Account() {
                 <div className="flex flex-col md:flex-row items-center justify-between gap-8">
                     {/* Left: text content */}
                     <div className="flex flex-col">
-                        <p className="text-5xl md:text-7xl font-light text-white/80">My</p>
-                        <h1 className="text-5xl md:text-7xl font-bold text-white/90">Account</h1>
+                        <h1 className="text-5xl md:text-7xl font-bold text-white/90">
+                            Account
+                        </h1>
                         <h2 className="mt-4 font-geist-mono text-base md:text-lg uppercase text-white/70 break-all">
                             {user.email}
                         </h2>

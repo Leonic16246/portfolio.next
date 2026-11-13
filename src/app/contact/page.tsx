@@ -19,8 +19,9 @@ export default function Contact() {
 
       {/* Header card */}
       <Card>
-        <p className="text-5xl md:text-7xl font-semibold text-white/80">Get in</p>
-        <h1 className="text-5xl md:text-7xl font-semibold text-white/90">Touch.</h1>
+        <h1 className="text-5xl md:text-7xl font-semibold text-white/90">
+          Contact Me
+        </h1>
       </Card>
 
       {/* Contact cards */}

@@ -18,13 +18,11 @@ export default function Home() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           {/* Left: text content */}
           <div className="flex flex-col">
-            <p className="text-5xl md:text-7xl font-semibold text-white/80">
-              Hi, I'm
-            </p>
             <h1 className="text-5xl md:text-7xl font-semibold text-white/90">
+              <span className="block text-white/80">Hi, I'm</span>
               Leon Lee
             </h1>
-            <h2 className="mt-8 font-geist-mono text-base md:text-lg uppercase text-white/70">
+            <h2 className="mt-8 font-geist-mono text-base md:text-lg uppercase text-white/75">
               Software Engineering Student
             </h2>
             <h3 className="mt-4 text-lg md:text-xl text-white/80">
@@ -41,8 +39,8 @@ export default function Home() {
             <Image
               src={logo}
               alt="glyph"
-              width={384}
-              height={384}
+              width={320}
+              height={320}
               priority
               className="w-96 h-auto mr-12 opacity-90 hover:opacity-100 transition"
             />

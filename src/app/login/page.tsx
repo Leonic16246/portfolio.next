@@ -24,8 +24,9 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
       {/* Login card */}
       <Card>
         <div className="flex flex-col max-w-2xl">
-            <p className="text-5xl md:text-7xl font-light text-white/80">Welcome</p>
-            <h1 className="text-5xl md:text-7xl font-bold text-white/90">Back</h1>
+            <h1 className="text-5xl md:text-7xl font-bold text-white/90">
+              Login
+            </h1>
 
             <form action={formAction} className="mt-8 flex flex-col gap-6">
               {typeof returnTo === 'string' && (

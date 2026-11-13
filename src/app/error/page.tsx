@@ -8,9 +8,10 @@ export default function ErrorPage() {
       {/* Error card */}
       <Card>
         <div className="flex flex-col">
-          <p className="text-5xl md:text-7xl font-light text-white/80">Oops!</p>
-          <h1 className="text-5xl md:text-7xl font-bold text-white/90">Error</h1>
-          <h2 className="mt-4 font-geist-mono text-base md:text-lg uppercase text-white/70">
+          <h1 className="text-5xl md:text-7xl font-bold text-white/90">
+            Oops!
+          </h1>
+          <h2 className="mt-4 text-base md:text-lg uppercase text-white/80">
             Something went wrong
           </h2>
           <h3 className="mt-4 text-lg md:text-xl text-white/80">
