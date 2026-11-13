@@ -14,7 +14,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const s3 = process.env.S3_BUCKET
   ? [
       s3Storage({
-        collections: { media: true },
+        // Kept under payload/media/ so the bucket can hold other things later
+        collections: { media: { prefix: 'payload/media' } },
         bucket: process.env.S3_BUCKET,
         config: {
           endpoint: process.env.S3_ENDPOINT,
