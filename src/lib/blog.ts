@@ -1,24 +1,12 @@
-import { postImageUrl } from '@/lib/post-images'
-
-/** A post as the blog index selects it from the database: everything but its content. */
-export type PostSummaryRow = {
+/** What the blog index shows of a post. */
+export type PostSummary = {
   id: string
   title: string
   slug: string
   excerpt: string | null
   created_at: string
-  /** Where the thumbnail is in the post images bucket, if the post has one. */
-  thumbnail_path: string | null
-}
-
-/** What the blog index shows of a post. */
-export type PostSummary = Omit<PostSummaryRow, 'thumbnail_path'> & {
   /** The address of the thumbnail, if the post has one. */
   thumbnailUrl: string | null
-}
-
-export function toPostSummary({ thumbnail_path, ...post }: PostSummaryRow): PostSummary {
-  return { ...post, thumbnailUrl: thumbnail_path ? postImageUrl(thumbnail_path) : null }
 }
 
 export type PostMonth = {

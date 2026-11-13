@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
-import { groupPostsByMonth, toPostSummary, type PostSummary } from './blog'
+import { describe, it, expect } from 'vitest'
+import { groupPostsByMonth, type PostSummary } from './blog'
 
 function post(id: string, created_at: string): PostSummary {
   return { id, title: `Post ${id}`, slug: `post-${id}`, excerpt: null, created_at, thumbnailUrl: null }
@@ -30,23 +30,5 @@ describe('groupPostsByMonth', () => {
 
   it('returns nothing for no posts', () => {
     expect(groupPostsByMonth([])).toEqual([])
-  })
-})
-
-describe('toPostSummary', () => {
-  const row = { id: 'a', title: 'Post a', slug: 'post-a', excerpt: null, created_at: '2026-11-09T01:00:00Z' }
-
-  afterEach(() => vi.unstubAllEnvs())
-
-  it('turns the stored thumbnail path into its public address', () => {
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://project.supabase.co')
-    expect(toPostSummary({ ...row, thumbnail_path: 'abc.png' })).toEqual({
-      ...row,
-      thumbnailUrl: 'https://project.supabase.co/storage/v1/object/public/post-images/abc.png',
-    })
-  })
-
-  it('leaves a post without a thumbnail without one', () => {
-    expect(toPostSummary({ ...row, thumbnail_path: null })).toEqual({ ...row, thumbnailUrl: null })
   })
 })

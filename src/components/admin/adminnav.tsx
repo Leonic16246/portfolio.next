@@ -2,8 +2,9 @@ import Link from 'next/link'
 
 const adminLinks = [
   { href: '/admin', label: 'Dashboard' },
-  { href: '/admin/blog', label: 'Posts' },
-  { href: '/admin/blog/new', label: 'Write' },
+  // Posts are edited in the Payload admin
+  { href: '/cms/collections/posts', label: 'Posts' },
+  { href: '/cms/collections/posts/create', label: 'Write' },
 ]
 
 const linkClass = 'font-geist-mono text-sm uppercase text-white/80 hover:text-white transition-colors'
