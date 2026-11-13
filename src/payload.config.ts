@@ -33,7 +33,19 @@ const s3 = process.env.S3_BUCKET
 export default buildConfig({
   // The admin sits at /cms because /admin is the site's own
   routes: { admin: '/cms', api: '/payload-api' },
-  admin: { user: Users.slug },
+  admin: {
+    user: Users.slug,
+    components: {
+      graphics: {
+        Logo: '/src/payload/components/logo',
+        Icon: '/src/payload/components/logo',
+      },
+    },
+    meta: {
+      titleSuffix: '- Leon Lee CMS',
+      icons: [{ rel: 'icon', url: '/images/CherryTreeGlyph.png' }],
+    },
+  },
   collections: [Users, Media, Posts],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? '',
