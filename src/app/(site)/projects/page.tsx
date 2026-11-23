@@ -7,18 +7,12 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
+import type { Project as ProjectType } from '@/lib/payload/project-docs';
 
 interface ProjectsData {
   project: ProjectType[];
 }
 
-interface ProjectType {
-  title: string;
-  imgsrc: string;
-  desc: string;
-  skills: string[];
-  source: string;
-}
 
 export default function Projects() {
   const [projectsData, setProjectsData] = useState<ProjectsData | null>(null);
@@ -84,14 +78,15 @@ export default function Projects() {
 
               {/* Image */}
               <div className="relative h-96 bg-neutral-900 overflow-hidden">
-                <Image
-                  src={project.imgsrc}
-                  alt={`${project.title} preview`}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  unoptimized={project.imgsrc.endsWith('.svg')}
-                  className="object-cover object-center opacity-90"
-                />
+                {project.imgsrc && (
+                  <Image
+                    src={project.imgsrc}
+                    alt={`${project.title} preview`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover object-center opacity-90"
+                  />
+                )}
               </div>
 
               {/* Content */}

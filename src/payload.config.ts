@@ -8,6 +8,7 @@ import { Users } from '@/payload/collections/users'
 import { Media } from '@/payload/collections/media'
 import { Posts } from '@/payload/collections/posts'
 import { PC } from '@/payload/collections/pc'
+import { Projects } from '@/payload/collections/projects'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -47,7 +48,7 @@ export default buildConfig({
       icons: [{ rel: 'icon', url: '/images/CherryTreeGlyph.png' }],
     },
   },
-  collections: [Users, Media, Posts, PC],
+  collections: [Users, Media, Posts, PC, Projects],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? '',
   db: postgresAdapter({
