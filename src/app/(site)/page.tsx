@@ -6,10 +6,23 @@ import Image from 'next/image'
 import logo from '../../../public/images/CherryTreeGlyph.png'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
-import projects from '../../../public/data/projects.json'
 import skills from '../../../public/data/skills.json'
+import { getFeaturedProjects, type Project } from '@/lib/projects'
 
-export default function Home() {
+// The featured projects come from the CMS, so they are read per request and not frozen at build time
+export const dynamic = 'force-dynamic'
+
+export default async function Home() {
+  // A CMS outage hides only the projects, not the whole home page
+  let projects: Project[] = []
+  let projectsFailed = false
+  try {
+    projects = await getFeaturedProjects()
+  } catch (error) {
+    console.error('Error fetching featured projects:', error)
+    projectsFailed = true
+  }
+
   return (
     <div className="flex flex-col items-center gap-8 content-width"> {/* gap between cards */}
 
@@ -80,45 +93,50 @@ export default function Home() {
           <h2 className="text-4xl md:text-6xl font-semibold text-white/90">Projects</h2>
         </Link>
 
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          {projects.map((project, i) => (
-            <div
-              key={i}
-              className="rounded border border-white/10 bg-neutral-950 overflow-hidden transition hover:border-white/20 duration-200 flex flex-col"
-            >
+        {projectsFailed ? (
+          <p className="mt-8 font-geist-mono text-sm uppercase text-white/50">Projects could not be loaded</p>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            {projects.map((project, i) => (
+              <div
+                key={i}
+                className="rounded border border-white/10 bg-neutral-950 overflow-hidden transition hover:border-white/20 duration-200 flex flex-col"
+              >
 
-              {/* Image */}
-              <div className="relative h-64 md:h-96 bg-neutral-900 overflow-hidden">
-                <Image
-                  src={project.imgsrc}
-                  alt={`${project.title} preview`}
-                  fill
-                  sizes="50vw"
-                  unoptimized={project.imgsrc.endsWith('.svg')}
-                  className="object-cover object-center opacity-90"
-                />
-              </div>
-
-              {/* Content */}
-              <div className="flex flex-col flex-1 px-5 py-5 gap-3">
-                <h3 className="text-3xl md:text-4xl font-semibold text-white/90">{project.title}</h3>
-                <p className="text-base md:text-lg text-white/80">{project.desc}</p>
-                <div className="flex flex-wrap gap-2 pt-2">
-                  {project.skills.map((tech, j) => (
-                    <Tag key={j}>{tech}</Tag>
-                  ))}
+                {/* Image */}
+                <div className="relative h-64 md:h-96 bg-neutral-900 overflow-hidden">
+                  {project.imgsrc && (
+                    <Image
+                      src={project.imgsrc}
+                      alt={`${project.title} preview`}
+                      fill
+                      sizes="50vw"
+                      className="object-cover object-center opacity-90"
+                    />
+                  )}
                 </div>
-                {project.source && (
-                  <div className="pt-3">
-                    <Button href={project.source} external>
-                      Source Code <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
-                    </Button>
+
+                {/* Content */}
+                <div className="flex flex-col flex-1 px-5 py-5 gap-3">
+                  <h3 className="text-3xl md:text-4xl font-semibold text-white/90">{project.title}</h3>
+                  <p className="text-base md:text-lg text-white/80">{project.desc}</p>
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    {project.skills.map((tech, j) => (
+                      <Tag key={j}>{tech}</Tag>
+                    ))}
                   </div>
-                )}
+                  {project.source && (
+                    <div className="pt-3">
+                      <Button href={project.source} external>
+                        Source Code <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
         <div className="mt-8">
           <Button href="/projects">
