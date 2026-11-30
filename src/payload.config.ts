@@ -52,7 +52,13 @@ export default buildConfig({
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? '',
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URI },
+    pool: {
+      connectionString: process.env.DATABASE_URI,
+      // Supabase's certificates chain to its own root CA, which Node does not trust, so production passes
+      // that CA here to connect over verified TLS. A local database leaves it unset. Accepts the PEM with
+      // real line breaks or with \n, for hosts whose environment variables are single-line.
+      ssl: process.env.DATABASE_CA_CERT ? { ca: process.env.DATABASE_CA_CERT.replace(/\\n/g, '\n') } : undefined,
+    },
     // Its own schema, so Payload never touches the site's public tables
     schemaName: 'payload',
   }),
