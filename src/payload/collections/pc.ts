@@ -1,4 +1,13 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, NumberFieldSingleValidation } from 'payload'
+
+/**
+ * A build's number is a whole number, 0 or more, since /pc/<number> only matches digits. It may be
+ * empty only while a new build is being made, because the hook below fills it in before saving.
+ */
+export const validatePcId: NumberFieldSingleValidation = (value, { operation }) => {
+  if (value == null) return operation === 'create' ? true : 'Every build needs a number.'
+  return Number.isInteger(value) && value >= 0 ? true : 'Use a whole number, 0 or more.'
+}
 
 export const PC: CollectionConfig = {
   slug: 'pc',
@@ -18,6 +27,8 @@ export const PC: CollectionConfig = {
         if (operation !== 'create' || data?.pcId != null) return data
         const { docs } = await req.payload.find({
           collection: 'pc',
+          // Postgres sorts empty numbers first in a descending sort, so only numbered builds are looked at
+          where: { pcId: { exists: true } },
           sort: '-pcId',
           limit: 1,
           depth: 0,
@@ -41,7 +52,8 @@ export const PC: CollectionConfig = {
       type: 'number',
       unique: true,
       index: true,
-      admin: { position: 'sidebar', description: "The number in the build's address. Leave empty to use the next free one." },
+      validate: validatePcId,
+      admin: { position: 'sidebar', description: "The number in the build's address. Leave empty on a new build to use the next free one." },
     },
   ],
 }

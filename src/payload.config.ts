@@ -9,6 +9,7 @@ import { Media } from '@/payload/collections/media'
 import { Posts } from '@/payload/collections/posts'
 import { PC } from '@/payload/collections/pc'
 import { Projects } from '@/payload/collections/projects'
+import { migrations } from '@/migrations'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -61,7 +62,14 @@ export default buildConfig({
     },
     // Its own schema, so Payload never touches the site's public tables
     schemaName: 'payload',
+    // Schema changes go through migrations (npm run cms -- migrate:create, then migrate), never Payload's
+    // dev push, which would alter whatever database DATABASE_URI points at, production included
+    push: false,
+    // In production, migrations the database has not had yet run when the app starts
+    prodMigrations: migrations,
   }),
+  // Vercel turns away request bodies over 4.5MB, so uploads stop below that with a clear message
+  upload: { limits: { fileSize: 4 * 1024 * 1024 } },
   plugins: s3,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
 })

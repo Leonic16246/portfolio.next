@@ -19,6 +19,14 @@ export type PCDoc = {
 /** The fields a search looks through. */
 export const PC_SEARCH_FIELDS = ['name', 'cpu', 'gpu', 'note'] as const
 
+/**
+ * Search text made literal for Payload's `contains`, which becomes an ILIKE pattern on Postgres without
+ * escaping, so % and _ would otherwise match anything.
+ */
+export function toContainsTerm(search: string): string {
+  return search.replace(/[\\%_]/g, '\\$&')
+}
+
 /** A build with no number has no address to link to, so it has no item either. */
 export function toPCItem(doc: PCDoc): PCItem | null {
   if (typeof doc.pcId !== 'number') return null

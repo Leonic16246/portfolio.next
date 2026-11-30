@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parsePCId, toPCItem } from './pc-docs'
+import { parsePCId, toContainsTerm, toPCItem } from './pc-docs'
 
 describe('toPCItem', () => {
   it('maps a build to what the site shows', () => {
@@ -34,5 +34,20 @@ describe('parsePCId', () => {
 
   it.each(['', 'abc', '1.5', '-1', '1e3', ' 2', '2 '])('rejects %j', (id) => {
     expect(parsePCId(id)).toBeNull()
+  })
+})
+
+describe('toContainsTerm', () => {
+  it('leaves ordinary search text as it is', () => {
+    expect(toContainsTerm('RTX 3080')).toBe('RTX 3080')
+  })
+
+  it('makes the pattern characters % and _ literal', () => {
+    expect(toContainsTerm('100%')).toBe('100\\%')
+    expect(toContainsTerm('rtx_3080')).toBe('rtx\\_3080')
+  })
+
+  it('escapes a backslash first, so it cannot cancel an escape', () => {
+    expect(toContainsTerm('a\\%')).toBe('a\\\\\\%')
   })
 })

@@ -1,5 +1,5 @@
 import { getPayloadClient } from '@/lib/payload/client'
-import { PC_SEARCH_FIELDS, parsePCId, toPCItem, type PCDoc, type PCItem } from '@/lib/payload/pc-docs'
+import { PC_SEARCH_FIELDS, parsePCId, toContainsTerm, toPCItem, type PCDoc, type PCItem } from '@/lib/payload/pc-docs'
 
 export type { PCItem }
 
@@ -13,7 +13,7 @@ export async function getPCList(search?: string): Promise<PCItem[] | null> {
     const payload = await getPayloadClient()
     const { docs } = await payload.find({
       collection: 'pc',
-      where: search ? { or: PC_SEARCH_FIELDS.map((field) => ({ [field]: { contains: search } })) } : undefined,
+      where: search ? { or: PC_SEARCH_FIELDS.map((field) => ({ [field]: { contains: toContainsTerm(search) } })) } : undefined,
       sort: 'pcId',
       depth: 0,
       pagination: false,
