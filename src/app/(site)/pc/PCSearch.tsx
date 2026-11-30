@@ -1,0 +1,59 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import Button from '@/components/button/button'
+import { pcHref } from './pc-href';
+
+export default function PCSearch({ search, sort }: { search?: string; sort?: string }) {
+  const router = useRouter();
+  const [value, setValue] = useState(search || '');
+  const [activeSearch, setActiveSearch] = useState(search);
+
+  if (search !== activeSearch) {
+    setActiveSearch(search);
+    setValue(search || '');
+  }
+
+  // Keeps the active sort
+  const navigate = (term: string) => router.push(pcHref({ search: term, sort }));
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigate(value.trim());
+  };
+
+  const handleClear = () => {
+    setValue('');
+    navigate('');
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="flex gap-3">
+
+      <div className="relative flex-1">
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="Search..."
+          className="w-full bg-neutral-950 ring-1 ring-white/10 rounded-xl px-5 py-3 text-sm text-white/80 placeholder:text-white/20 font-geist-mono focus:outline-none focus:ring-white/20"
+        />
+        {value && (
+          <button
+            type="button"
+            onClick={handleClear}
+            aria-label="Clear search"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/50 transition-colors"
+          >
+            ✕
+          </button>
+        )}
+      </div>
+      <Button type="submit">
+        Search
+      </Button>
+    </form>
+
+  );
+}

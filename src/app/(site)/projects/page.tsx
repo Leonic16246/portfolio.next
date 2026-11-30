@@ -1,0 +1,116 @@
+'use client'
+
+import Card from '@/components/card/card'
+import Button from '@/components/button/button'
+import Tag from '@/components/tag/tag'
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
+import type { Project as ProjectType } from '@/lib/payload/project-docs';
+
+interface ProjectsData {
+  project: ProjectType[];
+}
+
+
+export default function Projects() {
+  const [projectsData, setProjectsData] = useState<ProjectsData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadProjects = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await fetch('/api/projects', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      const data = await response.json();
+      setProjectsData(data);
+    } catch (error) {
+      console.error('Error loading projects:', error);
+      setError(error instanceof Error ? error.message : 'Failed to load projects');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { loadProjects(); }, []);
+
+  const projects = projectsData?.project ?? [];
+
+  return (
+    <div className="flex flex-col items-center gap-8 content-width">
+
+      {/* Header card: always there, whatever state the projects under it are in */}
+      <Card>
+        <h1 className="text-5xl md:text-7xl font-semibold text-white/90">
+          My Projects
+        </h1>
+      </Card>
+
+      {loading ? (
+        <div className="flex flex-col items-center gap-4 py-24" role="status">
+          <div className="w-6 h-6 border-2 border-white/20 border-t-white/80 rounded-full animate-spin" />
+          <p className="font-geist-mono text-xs uppercase text-white/30">Loading projects...</p>
+        </div>
+      ) : error ? (
+        <div className="flex flex-col items-center gap-4 py-24">
+          <p className="font-geist-mono text-xs uppercase text-white/30">Failed to load projects</p>
+          <p className="text-sm text-white/40">{error}</p>
+          <Button onClick={loadProjects} className="mt-2">
+            Try again
+          </Button>
+        </div>
+      ) : projects.length === 0 ? (
+        <p className="py-24 font-geist-mono text-xs uppercase text-white/30">No projects found</p>
+      ) : (
+        // Projects grid
+        <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {projects.map((project: ProjectType, i: number) => (
+            <div
+              key={i}
+              className="rounded-lg border border-white/10 bg-neutral-950 overflow-hidden transition hover:border-white/20 duration-200 flex flex-col"
+            >
+
+              {/* Image */}
+              <div className="relative h-96 bg-neutral-900 overflow-hidden">
+                {project.imgsrc && (
+                  <Image
+                    src={project.imgsrc}
+                    alt={`${project.title} preview`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover object-center opacity-90"
+                  />
+                )}
+              </div>
+
+              {/* Content */}
+              <div className="flex flex-col flex-1 px-5 py-5 gap-3">
+                <h3 className="text-3xl font-semibold text-white/90">{project.title}</h3>
+                <p className="text-base md:text-lg text-white/80 flex-1">{project.desc}</p>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {project.skills.map((tech: string, j: number) => (
+                    <Tag key={j}>{tech}</Tag>
+                  ))}
+                </div>
+                {project.source && (
+                  <div className="pt-3">
+                    <Button href={project.source} external>
+                      Source Code <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+    </div>
+  );
+}

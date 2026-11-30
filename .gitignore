@@ -47,3 +47,6 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Payload media uploaded to local disk (when S3 is not configured)
+/media

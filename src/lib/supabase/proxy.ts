@@ -1,10 +1,43 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { RETURN_TO_PARAM, safeReturnTo } from '@/lib/auth/return-to'
+import { toSessionCookie } from '@/lib/supabase/session-cookie'
+
+// Pages that only make sense logged out
+const AUTH_PAGES = ['/login', '/signup']
+
+// Whole path segments only, so e.g. /login-help isn't treated as part of /login
+const isUnder = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`)
+
+/**
+ * Sends someone who is logged in but on an auth page where login would have: the page the URL
+ * says they were after, or home when it names none or names an auth page, which would loop.
+ */
+function redirectFromAuthPage(request: NextRequest): NextResponse {
+  const home = new URL('/', request.nextUrl)
+
+  // A form post from a stale auth page. 303 turns it into a plain page load; the default 307
+  // would have the browser send the post again to wherever it is redirected.
+  if (request.method !== 'GET' && request.method !== 'HEAD') return NextResponse.redirect(home, 303)
+
+  const target = new URL(safeReturnTo(request.nextUrl.searchParams.get(RETURN_TO_PARAM)), request.nextUrl)
+  try {
+    // Decoded, so an escaped spelling such as /%6Cogin is recognised for the auth page it is
+    const pathname = decodeURIComponent(target.pathname)
+    return NextResponse.redirect(AUTH_PAGES.some((page) => isUnder(pathname, page)) ? home : target)
+  } catch {
+    return NextResponse.redirect(home)
+  }
+}
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   })
+
+  // Supabase hands over its no-store headers only with the first cookie write, so they are kept
+  // here to survive supabaseResponse being rebuilt and to be copied onto redirects and rewrites.
+  const cacheHeaders: Record<string, string> = {}
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -14,12 +47,14 @@ export async function updateSession(request: NextRequest) {
         getAll() {
           return request.cookies.getAll()
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           supabaseResponse = NextResponse.next({
             request,
           })
-          cookiesToSet.forEach(({ name, value, options }) => supabaseResponse.cookies.set(name, value, options))
+          cookiesToSet.forEach(({ name, value, options }) => supabaseResponse.cookies.set(name, value, toSessionCookie(options)))
+          Object.assign(cacheHeaders, headers)
+          Object.entries(cacheHeaders).forEach(([key, value]) => supabaseResponse.headers.set(key, value))
         },
       },
     }
@@ -34,41 +69,32 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims()
   const user = data?.claims
 
-  // Check if user is trying to access auth pages
-  const isAuthPage = 
-    request.nextUrl.pathname.startsWith('/login') || 
-    request.nextUrl.pathname.startsWith('/signup')
-    
+  // getClaims() may have refreshed the session onto supabaseResponse. Any other response has to
+  // carry those cookies too, or the browser keeps the spent refresh token and is logged out. The
+  // cache headers go with them, so a CDN never stores a response that sets one user's session.
+  const withSession = (response: NextResponse) => {
+    supabaseResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie))
+    Object.entries(cacheHeaders).forEach(([key, value]) => response.headers.set(key, value))
+    return response
+  }
 
-  const isLoggedInPage =
-    request.nextUrl.pathname.startsWith('/private') ||
-    request.nextUrl.pathname.startsWith('/account') ||
-    request.nextUrl.pathname.startsWith('/admin')
+  const { pathname } = request.nextUrl
 
-  const isAdminPage = request.nextUrl.pathname.startsWith('/admin')
+  const isAuthPage = AUTH_PAGES.some((page) => isUnder(pathname, page))
+
+  const isLoggedInPage = isUnder(pathname, '/private') || isUnder(pathname, '/account')
 
   if (user && isAuthPage) {
-    // User is logged in but trying to access auth pages - redirect to home
-    const url = request.nextUrl.clone()
-    url.pathname = '/'
-    return NextResponse.redirect(url)
+    return withSession(redirectFromAuthPage(request))
   }
 
   if (!user && isLoggedInPage) {
-
+    // Send them to log in, remembering the page they wanted so login can return them to it
     const url = request.nextUrl.clone()
-    url.pathname = '/'
-    return NextResponse.redirect(url)
-  }
-
-  // Check if user is an admin for admin pages
-  if (user && isAdminPage) {
-    const { data: admin } = await supabase.rpc('is_admin')
-    if (admin !== true) {
-      const url = request.nextUrl.clone()
-      url.pathname = '/'
-      return NextResponse.redirect(url)
-    }
+    url.pathname = '/login'
+    url.search = ''
+    url.searchParams.set(RETURN_TO_PARAM, `${request.nextUrl.pathname}${request.nextUrl.search}`)
+    return withSession(NextResponse.redirect(url))
   }
 
   return supabaseResponse

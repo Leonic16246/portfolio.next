@@ -8,19 +8,40 @@ jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    services:
+      # A throwaway database for the CMS, emptied with every run
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: payload
+          POSTGRES_PASSWORD: payload
+          POSTGRES_DB: payload
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U payload"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      DATABASE_URI: postgres://payload:payload@localhost:5432/payload
       NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-      DOTNET_API_URL: ${{ secrets.DOTNET_API_URL }}
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
       with:
-        node-version: lts/*
+        node-version-file: .nvmrc
     - name: Install dependencies
       run: npm ci
+    - name: Set up the CMS database
+      # A fresh Payload secret and admin for this run only; the admin exists so /admin shows its login
+      run: |
+        export PAYLOAD_SECRET="$(openssl rand -hex 32)"
+        echo "PAYLOAD_SECRET=$PAYLOAD_SECRET" >> "$GITHUB_ENV"
+        npm run cms -- migrate
+        CMS_ADMIN_PASSWORD="$(openssl rand -hex 16)" npm run cms -- create-admin ci@example.test
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
     - name: Run Playwright tests
