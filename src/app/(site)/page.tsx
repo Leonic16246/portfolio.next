@@ -9,8 +9,6 @@ import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
 import skills from '../../../public/data/skills.json'
 import { getFeaturedProjects, type Project } from '@/lib/projects'
 
-// The featured projects come from the CMS, so they are read per request and not frozen at build time
-export const dynamic = 'force-dynamic'
 
 export default async function Home() {
   // A CMS outage hides only the projects, not the whole home page
@@ -110,7 +108,7 @@ export default async function Home() {
                       src={project.imgsrc}
                       alt={`${project.title} preview`}
                       fill
-                      sizes="50vw"
+                      sizes="(max-width: 768px) 100vw, 50vw"
                       className="object-cover object-center opacity-90"
                     />
                   )}
